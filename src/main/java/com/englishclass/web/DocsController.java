@@ -1,6 +1,7 @@
 package com.englishclass.web;
 
 import com.englishclass.config.AppProperties;
+import io.swagger.v3.oas.annotations.Hidden;
 import java.net.URI;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,6 +16,7 @@ public class DocsController {
         this.properties = properties;
     }
 
+    @Hidden
     @GetMapping("/")
     ResponseEntity<Void> root() {
         if (!properties.getOpenapi().isEnabled()) {
