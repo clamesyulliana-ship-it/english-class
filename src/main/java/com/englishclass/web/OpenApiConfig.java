@@ -26,7 +26,7 @@ class OpenApiConfig {
                         .bearerFormat("JWT")
                         .description("Access token devuelto por el inicio de sesión.")))
                 .tags(List.of(
-                        new Tag().name("Autenticación").description("Sesión, contraseña e invitación."),
+                        new Tag().name("Autenticación").description("Registro, confirmación de correo, sesión y contraseña."),
                         new Tag().name("Usuarios").description("Cuentas, roles e invitaciones."),
                         new Tag().name("Alumnos").description("Fichas de alumnos."),
                         new Tag().name("Grupos").description("Grupos, matrículas y tarifas."),

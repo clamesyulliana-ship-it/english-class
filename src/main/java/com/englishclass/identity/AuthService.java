@@ -1,8 +1,10 @@
 package com.englishclass.identity;
 
 import com.englishclass.config.AppProperties;
+import com.englishclass.shared.Texts;
 import com.englishclass.shared.audit.AuditService;
 import com.englishclass.shared.error.ApiExceptions;
+import com.englishclass.shared.mail.AccountMailer;
 import com.englishclass.shared.mail.LocalMailbox;
 import com.englishclass.shared.security.Access;
 import com.englishclass.shared.time.ClockHolder;
@@ -44,13 +46,14 @@ public class AuthService {
     private final JwtEncoder jwtEncoder;
     private final AppProperties properties;
     private final LocalMailbox mailbox;
+    private final AccountMailer mailer;
     private final AuditService audit;
 
     public AuthService(UserAccountRepository users, RoleRepository roles, PermissionRepository permissions,
                        UserRoleRepository userRoles, RefreshSessionRepository refreshSessions,
                        AccountTokenRepository accountTokens, TeacherRepository teachers, StudentRepository students,
                        PasswordEncoder passwordEncoder, PasswordPolicy passwordPolicy, JwtEncoder jwtEncoder,
-                       AppProperties properties, LocalMailbox mailbox, AuditService audit) {
+                       AppProperties properties, LocalMailbox mailbox, AccountMailer mailer, AuditService audit) {
         this.users = users;
         this.roles = roles;
         this.permissions = permissions;
@@ -64,14 +67,20 @@ public class AuthService {
         this.jwtEncoder = jwtEncoder;
         this.properties = properties;
         this.mailbox = mailbox;
+        this.mailer = mailer;
         this.audit = audit;
     }
 
     @Transactional
     public LoginResult login(String email, String password) {
         UserAccount user = users.findByNormalizedEmail(normalize(email)).orElse(null);
-        if (user == null || user.getPasswordHash() == null || !"ACTIVE".equals(user.getStatus())
-                || !passwordEncoder.matches(password, user.getPasswordHash())) {
+        if (user == null || user.getPasswordHash() == null || !passwordEncoder.matches(password, user.getPasswordHash())) {
+            throw ApiExceptions.unauthenticated();
+        }
+        if ("UNCONFIRMED".equals(user.getStatus())) {
+            throw ApiExceptions.forbidden("EMAIL_NOT_CONFIRMED", "Confirmá el correo antes de iniciar sesión.");
+        }
+        if (!"ACTIVE".equals(user.getStatus())) {
             throw ApiExceptions.unauthenticated();
         }
         return issue(user, UUID.randomUUID());
@@ -120,6 +129,68 @@ public class AuthService {
         UserAccount user = users.lock(access.userId()).orElseThrow(ApiExceptions::notFound);
         user.setSecurityVersion(user.getSecurityVersion() + 1);
         audit.record(access.userId(), "LOGOUT_ALL", "user", user.getId(), null, null);
+    }
+
+    @Transactional
+    public void register(String email, String password, String displayName, String timezone) {
+        mailer.requireOutbound();
+        String normalized = normalize(email);
+        passwordPolicy.check(password);
+        String name = Texts.requiredName(displayName, 200);
+        String zone = timezone == null || timezone.isBlank() ? "America/Montevideo" : timezone;
+        TimeSupport.zone(zone);
+        UserAccount existing = users.findByNormalizedEmail(normalized).orElse(null);
+        if (existing != null) {
+            if ("UNCONFIRMED".equals(existing.getStatus())) {
+                issueAccountToken(existing, "EMAIL_CONFIRMATION", properties.getSecurity().getConfirmationTtl(), null);
+                return;
+            }
+            throw ApiExceptions.conflict("EMAIL_IN_USE", "Ya existe una cuenta con ese correo.");
+        }
+        TeacherProfile teacher = teachers.findFirstByOrderByCreatedAtAsc()
+                .orElseThrow(() -> ApiExceptions.conflict("NO_TEACHER", "Todavía no hay una profesora para asociar el alta."));
+        UserAccount user = new UserAccount();
+        user.setNormalizedEmail(normalized);
+        user.setPasswordHash(passwordEncoder.encode(password));
+        user.setDisplayName(name);
+        user.setTimezone(zone);
+        user.setStatus("UNCONFIRMED");
+        user.setSecurityVersion(0);
+        users.saveAndFlush(user);
+        grant(user.getId(), "STUDENT");
+        StudentProfile student = new StudentProfile();
+        student.setUserId(user.getId());
+        student.setCreatedByTeacherId(teacher.getId());
+        student.setFullName(name);
+        student.setContactEmail(normalized);
+        student.setTimezone(zone);
+        student.setActive(true);
+        students.save(student);
+        issueAccountToken(user, "EMAIL_CONFIRMATION", properties.getSecurity().getConfirmationTtl(), null);
+        audit.record(user.getId(), "USER_REGISTERED", "user", user.getId(), null, null);
+    }
+
+    @Transactional
+    public void confirmEmail(String rawToken) {
+        AccountToken token = consumeToken(rawToken, "EMAIL_CONFIRMATION");
+        UserAccount user = users.lock(token.getUserId())
+                .orElseThrow(() -> ApiExceptions.bad("INVALID_TOKEN", "El token no es válido o venció."));
+        if (!"UNCONFIRMED".equals(user.getStatus())) {
+            throw ApiExceptions.bad("INVALID_TOKEN", "El token no es válido o venció.");
+        }
+        user.setStatus("ACTIVE");
+        user.setSecurityVersion(user.getSecurityVersion() + 1);
+        audit.record(user.getId(), "EMAIL_CONFIRMED", "user", user.getId(), null, null);
+    }
+
+    @Transactional
+    public void resendConfirmation(String email) {
+        UserAccount user = users.findByNormalizedEmail(normalize(email)).orElse(null);
+        if (user == null || !"UNCONFIRMED".equals(user.getStatus())) {
+            return;
+        }
+        mailer.requireOutbound();
+        issueAccountToken(user, "EMAIL_CONFIRMATION", properties.getSecurity().getConfirmationTtl(), null);
     }
 
     @Transactional
@@ -311,6 +382,7 @@ public class AuthService {
         token.setCreatedAt(now);
         accountTokens.save(token);
         mailbox.store(user.getId(), user.getNormalizedEmail(), purpose, raw, now);
+        mailer.deliver(user, purpose, raw);
     }
 
     public void sendInvitation(UserAccount user, UUID createdBy) {

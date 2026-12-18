@@ -1,6 +1,7 @@
 package com.englishclass.web;
 
 import com.englishclass.identity.AuthService;
+import com.englishclass.shared.error.ApiException;
 import com.englishclass.shared.security.CurrentUser;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.swagger.v3.oas.annotations.Operation;
@@ -12,6 +13,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.NotBlank;
 import java.util.Map;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -32,6 +35,42 @@ public class AuthController {
     public AuthController(AuthService auth, CurrentUser currentUser) {
         this.auth = auth;
         this.currentUser = currentUser;
+    }
+
+    @PostMapping("/auth/register")
+    @Operation(summary = "Crear una cuenta", description = "Alta pública de alumno. No acepta un rol. Queda pendiente hasta confirmar el correo.")
+    @SecurityRequirements
+    ResponseEntity<Map<String, String>> register(@RequestBody RegisterRequest request) {
+        auth.register(request.email(), request.password(), request.displayName(), request.timezone());
+        return ResponseEntity.accepted().body(Map.of("detail", "Te enviamos un correo para confirmar la cuenta."));
+    }
+
+    @GetMapping(value = "/auth/confirm-email", produces = MediaType.TEXT_HTML_VALUE)
+    @Operation(summary = "Confirmar el correo desde el enlace", description = "El enlace del correo abre esta página y activa la cuenta.")
+    @SecurityRequirements
+    ResponseEntity<String> confirmPage(@RequestParam(name = "token", required = false) String token) {
+        try {
+            auth.confirmEmail(token);
+            return ResponseEntity.ok(confirmationPage("Correo confirmado", "Ya podés iniciar sesión."));
+        } catch (ApiException exception) {
+            return ResponseEntity.status(exception.status()).body(confirmationPage("El enlace no sirve", "Pedí otro correo de confirmación."));
+        }
+    }
+
+    @PostMapping("/auth/confirm-email")
+    @Operation(summary = "Confirmar el correo con el token")
+    @SecurityRequirements
+    ResponseEntity<Void> confirm(@RequestBody TokenRequest request) {
+        auth.confirmEmail(request.token());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/auth/resend-confirmation")
+    @Operation(summary = "Reenviar la confirmación", description = "La respuesta es la misma si el correo no tiene una cuenta pendiente.")
+    @SecurityRequirements
+    ResponseEntity<Map<String, String>> resend(@RequestBody EmailRequest request) {
+        auth.resendConfirmation(request.email());
+        return ResponseEntity.accepted().body(Map.of("detail", "Si la cuenta está pendiente, enviaremos otro correo."));
     }
 
     @PostMapping("/auth/login")
@@ -131,6 +170,31 @@ public class AuthController {
             }
         }
         return null;
+    }
+
+    private static String confirmationPage(String title, String detail) {
+        return """
+                <!DOCTYPE html>
+                <html lang="es">
+                <head><meta charset="utf-8"><title>%s</title></head>
+                <body style="font-family: sans-serif; margin: 4rem auto; max-width: 32rem;">
+                <h1>%s</h1>
+                <p>%s</p>
+                </body>
+                </html>
+                """.formatted(title, title, detail);
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = false)
+    @Schema(description = "Alta pública. La zona horaria es opcional y, si falta, queda America/Montevideo. Un campo role se rechaza.")
+    public record RegisterRequest(
+            @NotBlank @Schema(example = "ana.costa@example.com") String email,
+            @NotBlank @Schema(description = "Mínimo 12 caracteres.") String password,
+            @NotBlank @Schema(example = "Ana Costa") String displayName,
+            @Schema(example = "America/Montevideo") String timezone) {
+    }
+
+    public record TokenRequest(@NotBlank String token) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = false)

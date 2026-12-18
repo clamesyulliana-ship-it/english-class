@@ -17,6 +17,10 @@ public final class ApiExceptions {
                 "No tienes permiso para esta acción.");
     }
 
+    public static ApiException forbidden(String code, String detail) {
+        return new ApiException(HttpStatus.FORBIDDEN, code, "Prohibido", detail);
+    }
+
     public static ApiException unauthenticated() {
         return new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED", "No autenticado",
                 "Debes iniciar sesión.");
@@ -28,6 +32,10 @@ public final class ApiExceptions {
 
     public static ApiException conflict(String code, String detail) {
         return new ApiException(HttpStatus.CONFLICT, code, "Conflicto", detail);
+    }
+
+    public static ApiException unavailable(String code, String detail) {
+        return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, code, "Servicio no disponible", detail);
     }
 
     public static ApiException tooMany() {

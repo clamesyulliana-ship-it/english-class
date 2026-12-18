@@ -20,6 +20,8 @@ app:
     public-key-location: ${JWT_PUBLIC_KEY:${JWT_PUBLIC_KEY_PATH:}}
   mail:
     expose-mailbox: false
+    mode: smtp
+    public-base-url: ${APP_PUBLIC_URL:https://api-production-0475e4e4.up.railway.app}
   openapi:
     enabled: true
   cookie:

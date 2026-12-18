@@ -74,7 +74,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> {
                     auth.requestMatchers("/actuator/health", "/actuator/health/**").permitAll();
                     auth.requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/logout",
-                            "/api/v1/auth/forgot-password", "/api/v1/auth/reset-password", "/api/v1/auth/accept-invitation").permitAll();
+                            "/api/v1/auth/forgot-password", "/api/v1/auth/reset-password", "/api/v1/auth/accept-invitation",
+                            "/api/v1/auth/register", "/api/v1/auth/confirm-email", "/api/v1/auth/resend-confirmation").permitAll();
+                    auth.requestMatchers(HttpMethod.GET, "/api/v1/auth/confirm-email").permitAll();
                     auth.requestMatchers(HttpMethod.GET, "/api/v1/auth/csrf").permitAll();
                     if (properties.getOpenapi().isEnabled()) {
                         auth.requestMatchers(HttpMethod.GET, "/", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll();

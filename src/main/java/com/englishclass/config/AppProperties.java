@@ -67,10 +67,12 @@ public class AppProperties {
         private int passwordMinLength = 12;
         private Duration invitationTtl = Duration.ofDays(7);
         private Duration resetTtl = Duration.ofMinutes(30);
+        private Duration confirmationTtl = Duration.ofHours(24);
         private int loginPerMinute = 10;
         private int refreshPerMinute = 30;
         private int forgotPerMinute = 5;
         private int invitationPerMinute = 10;
+        private int registerPerMinute = 5;
 
         public int getBcryptStrength() { return bcryptStrength; }
         public void setBcryptStrength(int bcryptStrength) { this.bcryptStrength = bcryptStrength; }
@@ -80,6 +82,8 @@ public class AppProperties {
         public void setInvitationTtl(Duration invitationTtl) { this.invitationTtl = invitationTtl; }
         public Duration getResetTtl() { return resetTtl; }
         public void setResetTtl(Duration resetTtl) { this.resetTtl = resetTtl; }
+        public Duration getConfirmationTtl() { return confirmationTtl; }
+        public void setConfirmationTtl(Duration confirmationTtl) { this.confirmationTtl = confirmationTtl; }
         public int getLoginPerMinute() { return loginPerMinute; }
         public void setLoginPerMinute(int loginPerMinute) { this.loginPerMinute = loginPerMinute; }
         public int getRefreshPerMinute() { return refreshPerMinute; }
@@ -88,6 +92,8 @@ public class AppProperties {
         public void setForgotPerMinute(int forgotPerMinute) { this.forgotPerMinute = forgotPerMinute; }
         public int getInvitationPerMinute() { return invitationPerMinute; }
         public void setInvitationPerMinute(int invitationPerMinute) { this.invitationPerMinute = invitationPerMinute; }
+        public int getRegisterPerMinute() { return registerPerMinute; }
+        public void setRegisterPerMinute(int registerPerMinute) { this.registerPerMinute = registerPerMinute; }
     }
 
     public static class Cors {
@@ -113,8 +119,36 @@ public class AppProperties {
 
     public static class Mail {
         private boolean exposeMailbox;
+        private String mode = "local";
+        private String host = "";
+        private int port = 587;
+        private String username = "";
+        private String password = "";
+        private String from = "";
+        private boolean starttls = true;
+        private boolean ssl;
+        private String publicBaseUrl = "http://localhost:8080";
+
         public boolean isExposeMailbox() { return exposeMailbox; }
         public void setExposeMailbox(boolean exposeMailbox) { this.exposeMailbox = exposeMailbox; }
+        public String getMode() { return mode; }
+        public void setMode(String mode) { this.mode = mode; }
+        public String getHost() { return host; }
+        public void setHost(String host) { this.host = host; }
+        public int getPort() { return port; }
+        public void setPort(int port) { this.port = port; }
+        public String getUsername() { return username; }
+        public void setUsername(String username) { this.username = username; }
+        public String getPassword() { return password; }
+        public void setPassword(String password) { this.password = password; }
+        public String getFrom() { return from; }
+        public void setFrom(String from) { this.from = from; }
+        public boolean isStarttls() { return starttls; }
+        public void setStarttls(boolean starttls) { this.starttls = starttls; }
+        public boolean isSsl() { return ssl; }
+        public void setSsl(boolean ssl) { this.ssl = ssl; }
+        public String getPublicBaseUrl() { return publicBaseUrl; }
+        public void setPublicBaseUrl(String publicBaseUrl) { this.publicBaseUrl = publicBaseUrl; }
     }
 
     public static class Bootstrap {

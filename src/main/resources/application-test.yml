@@ -16,8 +16,10 @@ app:
     refresh-per-minute: 10000
     forgot-per-minute: 10000
     invitation-per-minute: 10000
+    register-per-minute: 10000
   mail:
     expose-mailbox: false
+    mode: local
   openapi:
     enabled: true
   clock:

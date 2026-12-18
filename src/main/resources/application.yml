@@ -56,10 +56,12 @@ app:
     password-min-length: 12
     invitation-ttl: P7D
     reset-ttl: PT30M
+    confirmation-ttl: PT24H
     login-per-minute: 10
     refresh-per-minute: 30
     forgot-per-minute: 5
     invitation-per-minute: 10
+    register-per-minute: 5
   cors:
     allowed-origins:
       - http://localhost:5173
@@ -70,6 +72,15 @@ app:
     path: /api/v1/auth
   mail:
     expose-mailbox: false
+    mode: local
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    from: ${MAIL_FROM:}
+    starttls: ${MAIL_STARTTLS:true}
+    ssl: ${MAIL_SSL:false}
+    public-base-url: ${APP_PUBLIC_URL:http://localhost:8080}
   bootstrap:
     enabled: ${APP_BOOTSTRAP_ENABLED:false}
     email: ${APP_BOOTSTRAP_EMAIL:}

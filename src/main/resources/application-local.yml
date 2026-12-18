@@ -19,6 +19,7 @@ app:
     public-key-location: ${JWT_PUBLIC_KEY_PATH:./.secrets/jwt-public.pem}
   mail:
     expose-mailbox: true
+    mode: local
   openapi:
     enabled: true
   cookie:

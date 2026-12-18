@@ -6,7 +6,27 @@
 @origin = http://localhost:5173
 
 # El primer administrador se crea al arrancar, con APP_BOOTSTRAP_* en el entorno.
-# No hay un endpoint público de alta.
+# Un alumno nuevo se registra y confirma el correo antes de entrar.
+# En local el enlace queda en GET /api/v1/dev/mailbox.
+
+### Registrarse
+POST {{base}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "ana.costa@example.com",
+  "password": "frase-secreta-larga",
+  "displayName": "Ana Costa",
+  "timezone": "America/Montevideo"
+}
+
+### Confirmar el correo
+POST {{base}}/api/v1/auth/confirm-email
+Content-Type: application/json
+
+{
+  "token": "token-del-correo"
+}
 
 ### Entrar
 # @name login
