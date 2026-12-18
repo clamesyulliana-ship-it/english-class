@@ -1,0 +1,33 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: false
+
+app:
+  security:
+    bcrypt-strength: 4
+    login-per-minute: 10000
+    refresh-per-minute: 10000
+    forgot-per-minute: 10000
+    invitation-per-minute: 10000
+  mail:
+    expose-mailbox: false
+  openapi:
+    enabled: true
+  clock:
+    mode: mutable
+  cookie:
+    secure: false
+  bootstrap:
+    enabled: false
+  demo-seed:
+    enabled: false
+  cors:
+    allowed-origins:
+      - http://localhost:5173

@@ -1,0 +1,33 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+
+server:
+  forward-headers-strategy: framework
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+app:
+  jwt:
+    private-key-location: ${JWT_PRIVATE_KEY_PATH}
+    public-key-location: ${JWT_PUBLIC_KEY_PATH}
+  mail:
+    expose-mailbox: false
+  openapi:
+    enabled: false
+  cookie:
+    secure: true
+  bootstrap:
+    enabled: ${APP_BOOTSTRAP_ENABLED:false}
+    email: ${APP_BOOTSTRAP_EMAIL:}
+    password: ${APP_BOOTSTRAP_PASSWORD:}
+    display-name: ${APP_BOOTSTRAP_NAME:}
+    timezone: ${APP_BOOTSTRAP_TIMEZONE:}
+  demo-seed:
+    enabled: false

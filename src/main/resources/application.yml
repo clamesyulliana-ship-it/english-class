@@ -1,0 +1,87 @@
+spring:
+  application:
+    name: english-class-api
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  jackson:
+    use-jackson2-defaults: true
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 1MB
+      max-request-size: 1MB
+
+server:
+  port: 8080
+  max-http-request-header-size: 16KB
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+  tomcat:
+    max-http-form-post-size: 1MB
+    max-swallow-size: 2MB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+app:
+  jwt:
+    issuer: english-class
+    audience: english-class-api
+    access-ttl: PT10M
+    refresh-ttl: P7D
+    key-id: english-class-1
+  security:
+    bcrypt-strength: 12
+    password-min-length: 12
+    invitation-ttl: P7D
+    reset-ttl: PT30M
+    login-per-minute: 10
+    refresh-per-minute: 30
+    forgot-per-minute: 5
+    invitation-per-minute: 10
+  cors:
+    allowed-origins:
+      - http://localhost:5173
+  cookie:
+    name: ec_refresh
+    secure: false
+    same-site: Lax
+    path: /api/v1/auth
+  mail:
+    expose-mailbox: false
+  bootstrap:
+    enabled: ${APP_BOOTSTRAP_ENABLED:false}
+    email: ${APP_BOOTSTRAP_EMAIL:}
+    password: ${APP_BOOTSTRAP_PASSWORD:}
+    display-name: ${APP_BOOTSTRAP_NAME:}
+    timezone: ${APP_BOOTSTRAP_TIMEZONE:}
+  demo-seed:
+    enabled: ${APP_DEMO_SEED_ENABLED:false}
+  clock:
+    mode: system
+  openapi:
+    enabled: false
+  agenda-max-days: 366
+  idempotency-ttl: P1D
+  default-notice-hours: 24

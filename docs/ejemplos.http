@@ -1,0 +1,89 @@
+# English Class — ejemplos locales
+# Credenciales de ficción. No corresponden a personas reales.
+# Arranque: perfil local, claves en .secrets y bootstrap por entorno.
+
+@base = http://localhost:8080
+@origin = http://localhost:5173
+
+# El primer administrador se crea al arrancar, con APP_BOOTSTRAP_* en el entorno.
+# No hay un endpoint público de alta.
+
+### Entrar
+# @name login
+POST {{base}}/api/v1/auth/login
+Origin: {{origin}}
+Content-Type: application/json
+
+{
+  "email": "profe@example.com",
+  "password": "frase-secreta-larga"
+}
+
+### Alumno
+POST {{base}}/api/v1/students
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "fullName": "Ana Costa",
+  "contactEmail": "ana.costa@example.com",
+  "timezone": "Europe/Madrid"
+}
+
+### Grupo individual
+POST {{base}}/api/v1/groups
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Individual Ana",
+  "modality": "INDIVIDUAL",
+  "capacity": 1,
+  "timezone": "Europe/Madrid",
+  "meetingUrl": "https://meet.example.com/aula"
+}
+
+### Horario martes y jueves
+POST {{base}}/api/v1/groups/{{groupId}}/schedule-versions
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+  "validFrom": "2026-02-01",
+  "timezone": "Europe/Madrid",
+  "cancellationNoticeHours": 24,
+  "rules": [
+    { "weekday": 2, "localStartTime": "10:00", "durationMinutes": 60 },
+    { "weekday": 4, "localStartTime": "10:00", "durationMinutes": 60 }
+  ]
+}
+
+### Vista previa de febrero
+POST {{base}}/api/v1/groups/{{groupId}}/generation-preview
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{ "period": "2026-02" }
+
+### Confirmar febrero
+POST {{base}}/api/v1/groups/{{groupId}}/generate
+Authorization: Bearer {{login.response.body.accessToken}}
+Idempotency-Key: febrero-ana-2026
+Content-Type: application/json
+
+{
+  "period": "2026-02",
+  "fingerprint": "{{fingerprint}}"
+}
+
+### Borrador EUR: 8 x 14.50 + comisión 5.00 = 121.00
+POST {{base}}/api/v1/statements/draft
+Authorization: Bearer {{login.response.body.accessToken}}
+Idempotency-Key: borrador-ana-2026-02
+Content-Type: application/json
+
+{
+  "studentId": "{{studentId}}",
+  "period": "2026-02",
+  "currency": "EUR"
+}

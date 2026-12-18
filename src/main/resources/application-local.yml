@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/english_class
+    username: english_class
+    password: ${POSTGRES_PASSWORD:english-class-dev}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+app:
+  jwt:
+    private-key-location: ${JWT_PRIVATE_KEY_PATH:./.secrets/jwt-private.pem}
+    public-key-location: ${JWT_PUBLIC_KEY_PATH:./.secrets/jwt-public.pem}
+  mail:
+    expose-mailbox: true
+  openapi:
+    enabled: true
+  cookie:
+    secure: false

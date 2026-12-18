@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:17.12
+    environment:
+      POSTGRES_DB: english_class
+      POSTGRES_USER: english_class
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-english-class-dev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - english_class_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U english_class -d english_class"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/english_class
+      SPRING_DATASOURCE_USERNAME: english_class
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-english-class-dev}
+      JWT_PRIVATE_KEY_PATH: /keys/jwt-private.pem
+      JWT_PUBLIC_KEY_PATH: /keys/jwt-public.pem
+      APP_BOOTSTRAP_ENABLED: ${APP_BOOTSTRAP_ENABLED:-false}
+      APP_BOOTSTRAP_EMAIL: ${APP_BOOTSTRAP_EMAIL:-}
+      APP_BOOTSTRAP_PASSWORD: ${APP_BOOTSTRAP_PASSWORD:-}
+      APP_BOOTSTRAP_NAME: ${APP_BOOTSTRAP_NAME:-}
+      APP_BOOTSTRAP_TIMEZONE: ${APP_BOOTSTRAP_TIMEZONE:-}
+      APP_DEMO_SEED_ENABLED: "false"
+    volumes:
+      - ./.secrets:/keys:ro
+
+volumes:
+  english_class_pg:
