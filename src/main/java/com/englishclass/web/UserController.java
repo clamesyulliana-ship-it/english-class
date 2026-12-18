@@ -58,7 +58,7 @@ public class UserController {
     }
 
     @PostMapping("/users/invitations")
-    @Operation(summary = "Invitar una cuenta", description = "No hay registro público. El rol lo fija esta petición.")
+    @Operation(summary = "Invitar una cuenta", description = "El rol lo fija esta petición. Una docente también puede registrarse sola en POST /auth/register.")
     Map<String, Object> invite(@RequestBody ApiRequests.InviteRequest request) {
         return users.invite(request.email(), request.displayName(), request.timezone(), request.role(), request.studentId());
     }

@@ -38,7 +38,7 @@ public class AuthController {
     }
 
     @PostMapping("/auth/register")
-    @Operation(summary = "Crear una cuenta", description = "Alta pública de alumno. No acepta un rol. Queda pendiente hasta confirmar el correo.")
+    @Operation(summary = "Registrar una docente", description = "Alta pública. Crea la ficha de la docente y no acepta un rol. La cuenta queda pendiente hasta confirmar el correo.")
     @SecurityRequirements
     ResponseEntity<Map<String, String>> register(@RequestBody RegisterRequest request) {
         auth.register(request.email(), request.password(), request.displayName(), request.timezone());
@@ -186,7 +186,7 @@ public class AuthController {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = false)
-    @Schema(description = "Alta pública. La zona horaria es opcional y, si falta, queda America/Montevideo. Un campo role se rechaza.")
+    @Schema(description = "Registro de una docente. La zona horaria es opcional y, si falta, queda America/Montevideo. Un campo role se rechaza.")
     public record RegisterRequest(
             @NotBlank @Schema(example = "ana.costa@example.com") String email,
             @NotBlank @Schema(description = "Mínimo 12 caracteres.") String password,

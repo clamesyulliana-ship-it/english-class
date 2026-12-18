@@ -147,8 +147,6 @@ public class AuthService {
             }
             throw ApiExceptions.conflict("EMAIL_IN_USE", "Ya existe una cuenta con ese correo.");
         }
-        TeacherProfile teacher = teachers.findFirstByOrderByCreatedAtAsc()
-                .orElseThrow(() -> ApiExceptions.conflict("NO_TEACHER", "Todavía no hay una profesora para asociar el alta."));
         UserAccount user = new UserAccount();
         user.setNormalizedEmail(normalized);
         user.setPasswordHash(passwordEncoder.encode(password));
@@ -157,15 +155,13 @@ public class AuthService {
         user.setStatus("UNCONFIRMED");
         user.setSecurityVersion(0);
         users.saveAndFlush(user);
-        grant(user.getId(), "STUDENT");
-        StudentProfile student = new StudentProfile();
-        student.setUserId(user.getId());
-        student.setCreatedByTeacherId(teacher.getId());
-        student.setFullName(name);
-        student.setContactEmail(normalized);
-        student.setTimezone(zone);
-        student.setActive(true);
-        students.save(student);
+        grant(user.getId(), "TEACHER");
+        TeacherProfile teacher = new TeacherProfile();
+        teacher.setUserId(user.getId());
+        teacher.setDisplayName(name);
+        teacher.setTimezone(zone);
+        teacher.setActive(true);
+        teachers.save(teacher);
         issueAccountToken(user, "EMAIL_CONFIRMATION", properties.getSecurity().getConfirmationTtl(), null);
         audit.record(user.getId(), "USER_REGISTERED", "user", user.getId(), null, null);
     }

@@ -44,7 +44,7 @@ export APP_BOOTSTRAP_TIMEZONE=Europe/Madrid
 
 La API queda en `http://localhost:8080`. El primer administrador no se crea por HTTP: si `APP_BOOTSTRAP_ENABLED` es verdadero y todavía no hay un administrador activo, el arranque crea la única ficha de profesora con roles ADMIN y TEACHER. Esa cuenta entra directo con `POST /api/v1/auth/login`.
 
-Cualquier otra persona se da de alta con `POST /api/v1/auth/register` (correo, contraseña y nombre; la zona horaria es opcional). La cuenta queda como alumno, sin poder elegir rol, y no puede entrar hasta confirmar el correo. En el perfil `local` el enlace queda en `GET /api/v1/dev/mailbox`, visible solo para un ADMIN. En producción el enlace sale por SMTP (`MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM`) y `APP_PUBLIC_URL` arma la dirección del mensaje. La confirmación es `GET /api/v1/auth/confirm-email?token=...` o `POST /api/v1/auth/confirm-email`.
+Una docente se da de alta con `POST /api/v1/auth/register` (correo, contraseña y nombre; la zona horaria es opcional). Eso crea su ficha de profesora, sin poder elegir rol, y no puede entrar hasta confirmar el correo. Los alumnos no se registran por ahí: los carga la docente. En el perfil `local` el enlace queda en `GET /api/v1/dev/mailbox`, visible solo para un ADMIN. En producción el enlace sale por SMTP (`MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM`) y `APP_PUBLIC_URL` arma la dirección del mensaje. La confirmación es `GET /api/v1/auth/confirm-email?token=...` o `POST /api/v1/auth/confirm-email`.
 
 Con el perfil `local`, OpenAPI está en `/v3/api-docs` y Swagger UI en `/swagger-ui.html`. El buzón de desarrollo no envía correo real y no registra el token.
 
@@ -74,8 +74,8 @@ La integración continua está en `.github/workflows/ci.yml` y ejecuta `./mvnw -
 - Un bloqueo de la profesora o un día sin alumnos es una exclusión y queda en la foto. Un hueco de horario de verano, una tarifa ausente o un solape es un conflicto y aborta toda la confirmación.
 - El dinero es `BigDecimal` y `numeric`. EUR, USD y UYU se contabilizan por separado. El saldo de un pago no es lo mismo que una clase por recuperar.
 - La generación, el cupo, la disponibilidad, la emisión y los pagos usan `Idempotency-Key` y bloqueos de transacción de PostgreSQL. Una respuesta fallida no consume la clave.
-- Hay un solo perfil de profesora. Invitar a otro usuario TEACHER no crea una segunda ficha. Un ADMIN sin ficha actúa sobre la única profesora.
-- El registro público crea un alumno y exige confirmar el correo antes del login. No acepta un rol. La invitación sigue existiendo para cuentas que arma la profesora, y aceptar una invitación tampoco permite elegir el rol.
+- Cada registro público crea la ficha de esa docente. Invitar a un usuario TEACHER no crea otra ficha. Un ADMIN sin ficha actúa sobre la primera que exista.
+- El registro público crea una docente, con su propia ficha, y exige confirmar el correo antes del login. No acepta un rol ni otorga administración. Cada docente ve sus alumnos. La invitación sigue existiendo para las cuentas que arma una docente, y aceptar una invitación tampoco permite elegir el rol.
 - El access token dura 10 minutos. Un logout individual no sube `securityVersion`; logout de todas las sesiones, cambio de contraseña, cambio de rol y deshabilitar la cuenta sí lo hacen.
 - El límite de intentos por IP vive en memoria y vale para una sola instancia.
 - No hay pasarela, reembolsos ni facturas fiscales. `APP_DEMO_SEED_ENABLED` existe y queda en falso: no hay un cargador de datos de demostración ni datos de un Excel.
