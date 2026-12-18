@@ -10,9 +10,9 @@ spring:
 
 springdoc:
   api-docs:
-    enabled: false
+    enabled: true
   swagger-ui:
-    enabled: false
+    enabled: true
 
 app:
   jwt:
@@ -21,7 +21,7 @@ app:
   mail:
     expose-mailbox: false
   openapi:
-    enabled: false
+    enabled: true
   cookie:
     secure: true
   bootstrap:

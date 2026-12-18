@@ -77,7 +77,7 @@ public class SecurityConfig {
                             "/api/v1/auth/forgot-password", "/api/v1/auth/reset-password", "/api/v1/auth/accept-invitation").permitAll();
                     auth.requestMatchers(HttpMethod.GET, "/api/v1/auth/csrf").permitAll();
                     if (properties.getOpenapi().isEnabled()) {
-                        auth.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll();
+                        auth.requestMatchers(HttpMethod.GET, "/", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll();
                     }
                     auth.anyRequest().authenticated();
                 })
