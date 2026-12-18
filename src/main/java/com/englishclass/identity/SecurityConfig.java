@@ -168,7 +168,10 @@ public class SecurityConfig {
         if (location == null || location.isBlank()) {
             throw new IllegalStateException("Falta la ruta de la clave JWT. No se generan claves dentro del repositorio.");
         }
-        String pem = Files.readString(Path.of(location))
+        String raw = location.contains("BEGIN")
+                ? location.replace("\\n", "\n")
+                : Files.readString(Path.of(location.trim()));
+        String pem = raw
                 .replace("-----BEGIN " + type + "-----", "")
                 .replace("-----END " + type + "-----", "")
                 .replaceAll("\\s", "");

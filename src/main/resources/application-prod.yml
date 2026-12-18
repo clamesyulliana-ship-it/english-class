@@ -1,11 +1,12 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+
 spring:
   datasource:
     url: ${SPRING_DATASOURCE_URL}
     username: ${SPRING_DATASOURCE_USERNAME}
     password: ${SPRING_DATASOURCE_PASSWORD}
-
-server:
-  forward-headers-strategy: framework
 
 springdoc:
   api-docs:
@@ -15,8 +16,8 @@ springdoc:
 
 app:
   jwt:
-    private-key-location: ${JWT_PRIVATE_KEY_PATH}
-    public-key-location: ${JWT_PUBLIC_KEY_PATH}
+    private-key-location: ${JWT_PRIVATE_KEY:${JWT_PRIVATE_KEY_PATH:}}
+    public-key-location: ${JWT_PUBLIC_KEY:${JWT_PUBLIC_KEY_PATH:}}
   mail:
     expose-mailbox: false
   openapi:
