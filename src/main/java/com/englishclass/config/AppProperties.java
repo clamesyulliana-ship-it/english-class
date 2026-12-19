@@ -128,6 +128,7 @@ public class AppProperties {
         private boolean starttls = true;
         private boolean ssl;
         private String publicBaseUrl = "http://localhost:8080";
+        private String brevoApiKey = "";
 
         public boolean isExposeMailbox() { return exposeMailbox; }
         public void setExposeMailbox(boolean exposeMailbox) { this.exposeMailbox = exposeMailbox; }
@@ -149,6 +150,8 @@ public class AppProperties {
         public void setSsl(boolean ssl) { this.ssl = ssl; }
         public String getPublicBaseUrl() { return publicBaseUrl; }
         public void setPublicBaseUrl(String publicBaseUrl) { this.publicBaseUrl = publicBaseUrl; }
+        public String getBrevoApiKey() { return brevoApiKey; }
+        public void setBrevoApiKey(String brevoApiKey) { this.brevoApiKey = brevoApiKey; }
     }
 
     public static class Bootstrap {

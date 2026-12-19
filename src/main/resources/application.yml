@@ -81,6 +81,7 @@ app:
     starttls: ${MAIL_STARTTLS:true}
     ssl: ${MAIL_SSL:false}
     public-base-url: ${APP_PUBLIC_URL:http://localhost:8080}
+    brevo-api-key: ${BREVO_API_KEY:}
   bootstrap:
     enabled: ${APP_BOOTSTRAP_ENABLED:false}
     email: ${APP_BOOTSTRAP_EMAIL:}

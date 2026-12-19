@@ -10,8 +10,13 @@ import jakarta.mail.Session;
 import jakarta.mail.Transport;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
+import java.net.URI;
 import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Properties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,10 +37,11 @@ public class AccountMailer {
         if (!"smtp".equalsIgnoreCase(properties.getMail().getMode())) {
             return;
         }
-        if (blank(properties.getMail().getHost()) || blank(properties.getMail().getFrom())) {
-            throw ApiExceptions.unavailable("MAIL_NOT_CONFIGURED",
-                    "Falta el servidor de correo. Definí MAIL_HOST y MAIL_FROM para enviar la confirmación.");
+        if (brevoReady() || smtpReady()) {
+            return;
         }
+        throw ApiExceptions.unavailable("MAIL_NOT_CONFIGURED",
+                "Falta el correo. Definí BREVO_API_KEY y MAIL_FROM, o MAIL_HOST y MAIL_FROM.");
     }
 
     public void deliver(UserAccount user, String purpose, String rawToken) {
@@ -43,16 +49,20 @@ public class AccountMailer {
             return;
         }
         boolean confirmation = "EMAIL_CONFIRMATION".equals(purpose);
-        if (blank(properties.getMail().getHost()) || blank(properties.getMail().getFrom())) {
+        if (!brevoReady() && !smtpReady()) {
             if (confirmation) {
                 throw ApiExceptions.unavailable("MAIL_NOT_CONFIGURED",
-                        "Falta el servidor de correo. Definí MAIL_HOST y MAIL_FROM para enviar la confirmación.");
+                        "Falta el correo. Definí BREVO_API_KEY y MAIL_FROM, o MAIL_HOST y MAIL_FROM.");
             }
-            log.warn("Correo {} no enviado: falta MAIL_HOST", purpose);
+            log.warn("Correo {} no enviado: falta la configuración", purpose);
             return;
         }
         try {
-            send(user.getNormalizedEmail(), user.getDisplayName(), purpose, rawToken);
+            if (brevoReady()) {
+                sendBrevo(user.getNormalizedEmail(), user.getDisplayName(), purpose, rawToken);
+            } else {
+                send(user.getNormalizedEmail(), user.getDisplayName(), purpose, rawToken);
+            }
         } catch (RuntimeException exception) {
             throw exception;
         } catch (Exception exception) {
@@ -62,6 +72,61 @@ public class AccountMailer {
                         "No pudimos enviar el correo de confirmación. Intentalo de nuevo en unos minutos.");
             }
         }
+    }
+
+    private boolean brevoReady() {
+        return !blank(properties.getMail().getBrevoApiKey()) && !blank(properties.getMail().getFrom());
+    }
+
+    private boolean smtpReady() {
+        return !blank(properties.getMail().getHost()) && !blank(properties.getMail().getFrom());
+    }
+
+    private void sendBrevo(String recipient, String name, String purpose, String rawToken) throws Exception {
+        AppProperties.Mail mail = properties.getMail();
+        String payload = "{\"sender\":{\"name\":\"English Class\",\"email\":" + quote(mail.getFrom().trim())
+                + "},\"to\":[{\"email\":" + quote(recipient) + ",\"name\":" + quote(name == null ? "" : name)
+                + "}],\"subject\":" + quote(subject(purpose))
+                + ",\"textContent\":" + quote(body(name, purpose, rawToken)) + "}";
+        HttpRequest request = HttpRequest.newBuilder(URI.create("https://api.brevo.com/v3/smtp/email"))
+                .timeout(Duration.ofSeconds(15))
+                .header("api-key", mail.getBrevoApiKey().trim())
+                .header("accept", "application/json")
+                .header("content-type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(payload))
+                .build();
+        HttpResponse<String> response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() >= 300) {
+            String detail = response.body() == null ? "" : response.body();
+            if (detail.length() > 180) {
+                detail = detail.substring(0, 180);
+            }
+            log.warn("Brevo respondió {} {}", response.statusCode(), detail);
+            throw new IllegalStateException("Brevo rechazó el envío");
+        }
+    }
+
+    private static String quote(String value) {
+        String text = value == null ? "" : value;
+        StringBuilder out = new StringBuilder("\"");
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            switch (c) {
+                case '"' -> out.append("\\\"");
+                case '\\' -> out.append("\\\\");
+                case '\n' -> out.append("\\n");
+                case '\r' -> out.append("\\r");
+                case '\t' -> out.append("\\t");
+                default -> {
+                    if (c < 0x20) {
+                        out.append(String.format("\\u%04x", (int) c));
+                    } else {
+                        out.append(c);
+                    }
+                }
+            }
+        }
+        return out.append('"').toString();
     }
 
     private void send(String recipient, String name, String purpose, String rawToken) throws Exception {
