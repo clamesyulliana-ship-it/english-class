@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1")
-@Tag(name = "Desarrollo")
+@Tag(name = "Development")
 @SecurityRequirement(name = "bearer")
 public class DevController {
 
@@ -29,7 +29,7 @@ public class DevController {
     }
 
     @GetMapping("/dev/mailbox")
-    @Operation(summary = "Ver el buzón de desarrollo", description = "Solo si app.mail.expose-mailbox está activo y quien llama es ADMIN. No aparece en producción.")
+    @Operation(summary = "View the development mailbox", description = "Only when app.mail.expose-mailbox is on and the caller is ADMIN. It is not available in production.")
     List<LocalMailbox.Message> mailbox() {
         if (!properties.getMail().isExposeMailbox() || !currentUser.require().admin()) {
             throw ApiExceptions.notFound();

@@ -18,23 +18,23 @@ class OpenApiConfig {
                 .info(new Info()
                         .title("English Class API")
                         .version("0.1.0")
-                        .description("Alumnos, agenda, asistencias, recuperaciones y cobros anticipados. "
-                                + "Las rutas de negocio piden un JWT de POST /api/v1/auth/login en Authorize."))
+                        .description("Students, schedule, attendance, make-up classes, and prepaid billing. "
+                                + "Business routes require the JWT from POST /api/v1/auth/login in Authorize."))
                 .components(new Components().addSecuritySchemes("bearer", new SecurityScheme()
                         .type(SecurityScheme.Type.HTTP)
                         .scheme("bearer")
                         .bearerFormat("JWT")
-                        .description("Access token devuelto por el inicio de sesión.")))
+                        .description("Access token returned by login.")))
                 .tags(List.of(
-                        new Tag().name("Autenticación").description("Registro, confirmación de correo, sesión y contraseña."),
-                        new Tag().name("Usuarios").description("Cuentas, roles e invitaciones."),
-                        new Tag().name("Alumnos").description("Fichas de alumnos."),
-                        new Tag().name("Grupos").description("Grupos, matrículas y tarifas."),
-                        new Tag().name("Agenda").description("Horarios, bloqueos, generación y sesiones."),
-                        new Tag().name("Asistencia").description("Cancelaciones, asistencia y recuperaciones."),
-                        new Tag().name("Cobros").description("Liquidaciones, pagos y saldo."),
-                        new Tag().name("Informes").description("Resúmenes mensuales y anuales."),
-                        new Tag().name("Portal").description("Lo que ve el alumno sobre sí mismo."),
-                        new Tag().name("Desarrollo").description("Solo el perfil local, para un administrador.")));
+                        new Tag().name("Authentication").description("Signup, email confirmation, session, and password."),
+                        new Tag().name("Users").description("Accounts, roles, and invitations."),
+                        new Tag().name("Students").description("Student records."),
+                        new Tag().name("Groups").description("Groups, enrollments, and rates."),
+                        new Tag().name("Schedule").description("Schedules, blocks, generation, and sessions."),
+                        new Tag().name("Attendance").description("Cancellations, attendance, and make-up classes."),
+                        new Tag().name("Billing").description("Statements, payments, and balance."),
+                        new Tag().name("Reports").description("Monthly and annual summaries."),
+                        new Tag().name("Portal").description("What the student can see about themselves."),
+                        new Tag().name("Development").description("Local profile only, for an administrator.")));
     }
 }

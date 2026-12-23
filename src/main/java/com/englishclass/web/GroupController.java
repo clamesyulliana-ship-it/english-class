@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1")
-@Tag(name = "Grupos")
+@Tag(name = "Groups")
 @SecurityRequirement(name = "bearer")
 public class GroupController {
 
@@ -28,55 +28,55 @@ public class GroupController {
     }
 
     @GetMapping("/groups")
-    @Operation(summary = "Listar grupos")
+    @Operation(summary = "List groups")
     List<Map<String, Object>> groups() {
         return teaching.listGroups();
     }
 
     @PostMapping("/groups")
-    @Operation(summary = "Crear un grupo", description = "INDIVIDUAL admite un alumno. GROUP comparte la sesión y cobra por participación.")
+    @Operation(summary = "Create a group", description = "INDIVIDUAL allows one student. GROUP shares the session and charges each participation.")
     Map<String, Object> createGroup(@RequestBody ApiRequests.GroupRequest request) {
         return teaching.createGroup(request.name(), request.modality(), request.capacity(), request.timezone(), request.meetingUrl(), request.sharedNotice(), request.privateNotes());
     }
 
     @GetMapping("/groups/{id}")
-    @Operation(summary = "Ver un grupo")
+    @Operation(summary = "View a group")
     Map<String, Object> group(@PathVariable UUID id) {
         return teaching.getGroup(id);
     }
 
     @PatchMapping("/groups/{id}")
-    @Operation(summary = "Actualizar un grupo", description = "Cambiar el cupo no reescribe sesiones ya creadas: cada sesión guarda su cupo.")
+    @Operation(summary = "Update a group", description = "Changing capacity does not rewrite sessions that already exist. Each session keeps its own capacity.")
     Map<String, Object> patchGroup(@PathVariable UUID id, @RequestBody ApiRequests.GroupPatch request) {
         return teaching.patchGroup(id, request.version(), request.name(), request.capacity(), request.timezone(), request.meetingUrl(), request.sharedNotice(), request.privateNotes(), request.active());
     }
 
     @GetMapping("/groups/{id}/enrollments")
-    @Operation(summary = "Listar matrículas del grupo")
+    @Operation(summary = "List group enrollments")
     List<Map<String, Object>> enrollments(@PathVariable UUID id) {
         return teaching.listEnrollments(id);
     }
 
     @PostMapping("/groups/{id}/enrollments")
-    @Operation(summary = "Matricular un alumno", description = "Cada alumno tiene su propia tarifa. El cupo cuenta matrículas que se solapan.")
+    @Operation(summary = "Enroll a student", description = "Each student has their own rate. Capacity counts enrollments that overlap.")
     Map<String, Object> enroll(@PathVariable UUID id, @RequestBody ApiRequests.EnrollmentRequest request) {
         return teaching.enroll(id, request.studentId(), request.validFrom(), request.validTo(), request.hourlyRate(), request.currency());
     }
 
     @PatchMapping("/enrollments/{id}")
-    @Operation(summary = "Pausar o cerrar una matrícula", description = "No cancela sola las clases futuras; quedan marcadas para revisión.")
+    @Operation(summary = "Pause or end an enrollment", description = "It does not cancel future classes by itself. Those classes are marked for review.")
     Map<String, Object> patchEnrollment(@PathVariable UUID id, @RequestBody ApiRequests.EnrollmentPatch request) {
         return teaching.patchEnrollment(id, request.version(), request.status(), request.validTo(), request.privateNotes());
     }
 
     @GetMapping("/enrollments/{id}/rates")
-    @Operation(summary = "Ver el historial de tarifas")
+    @Operation(summary = "View rate history")
     List<Map<String, Object>> rates(@PathVariable UUID id) {
         return teaching.listRates(id);
     }
 
     @PostMapping("/enrollments/{id}/rates")
-    @Operation(summary = "Cambiar la tarifa desde una fecha", description = "Cierra la vigencia anterior. Los cargos ya emitidos conservan el importe original.")
+    @Operation(summary = "Change the rate from a date", description = "Closes the previous period. Charges that were already issued keep the original amount.")
     Map<String, Object> addRate(@PathVariable UUID id, @RequestBody ApiRequests.RateRequest request) {
         return teaching.addRate(id, request.version(), request.validFrom(), request.hourlyRate(), request.currency());
     }

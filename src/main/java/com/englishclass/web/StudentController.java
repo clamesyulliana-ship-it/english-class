@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1")
-@Tag(name = "Alumnos")
+@Tag(name = "Students")
 @SecurityRequirement(name = "bearer")
 public class StudentController {
 
@@ -33,35 +33,35 @@ public class StudentController {
     }
 
     @GetMapping("/students")
-    @Operation(summary = "Buscar alumnos", description = "sort admite fullName o createdAt. Un alumno no ve fichas ajenas.")
+    @Operation(summary = "Search students", description = "sort accepts fullName or createdAt. A student cannot see other student records.")
     PageResponse<Map<String, Object>> students(
-            @Parameter(description = "Nombre o correo.") @RequestParam(required = false) String q,
+            @Parameter(description = "Name or email.") @RequestParam(required = false) String q,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
-            @Parameter(description = "fullName o createdAt.") @RequestParam(required = false) String sort) {
+            @Parameter(description = "fullName or createdAt.") @RequestParam(required = false) String sort) {
         return teaching.listStudents(q, ApiPages.page(page), ApiPages.size(size), sort);
     }
 
     @PostMapping("/students")
-    @Operation(summary = "Crear la ficha de un alumno", description = "No crea el usuario. La invitación es otra operación.")
+    @Operation(summary = "Create a student record", description = "Does not create the login. The invitation is a separate operation.")
     Map<String, Object> createStudent(@RequestBody ApiRequests.StudentRequest request) {
         return teaching.createStudent(request.fullName(), request.contactEmail(), request.phone(), request.timezone());
     }
 
     @GetMapping("/students/{id}")
-    @Operation(summary = "Ver un alumno")
+    @Operation(summary = "View a student")
     Map<String, Object> student(@PathVariable UUID id) {
         return teaching.getStudent(id);
     }
 
     @PatchMapping("/students/{id}")
-    @Operation(summary = "Actualizar un alumno", description = "Exige version. Los campos omitidos no se cambian.")
+    @Operation(summary = "Update a student", description = "Requires version. Omitted fields are left unchanged.")
     Map<String, Object> patchStudent(@PathVariable UUID id, @RequestBody ApiRequests.StudentPatch request) {
         return teaching.patchStudent(id, request.version(), request.fullName(), request.contactEmail(), request.phone(), request.timezone(), request.active());
     }
 
     @PostMapping("/students/{id}/invite")
-    @Operation(summary = "Invitar al alumno al portal", description = "El rol queda fijado en STUDENT y la cuenta se vincula a esta ficha.")
+    @Operation(summary = "Invite the student to the portal", description = "The role is fixed as STUDENT and the account is linked to this record.")
     Map<String, Object> inviteStudent(@PathVariable UUID id, @RequestBody ApiRequests.InviteStudentRequest request) {
         var student = teaching.getStudent(id);
         String email = request.email() == null ? String.valueOf(student.get("contactEmail")) : request.email();

@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1")
-@Tag(name = "Agenda")
+@Tag(name = "Schedule")
 @SecurityRequirement(name = "bearer")
 public class ScheduleController {
 
@@ -36,13 +36,13 @@ public class ScheduleController {
     }
 
     @GetMapping("/groups/{id}/schedule-versions")
-    @Operation(summary = "Listar versiones de horario")
+    @Operation(summary = "List schedule versions")
     List<Map<String, Object>> schedules(@PathVariable UUID id) {
         return scheduling.listSchedules(id);
     }
 
     @PostMapping("/groups/{id}/schedule-versions")
-    @Operation(summary = "Publicar una versión de horario", description = "Cierra la versión abierta. No mueve las clases ya generadas.")
+    @Operation(summary = "Publish a schedule version", description = "Closes the open version. It does not move classes that were already generated.")
     Map<String, Object> createSchedule(@PathVariable UUID id, @RequestBody ApiRequests.ScheduleRequest request) {
         var rules = request.rules().stream()
                 .map(rule -> new SchedulingService.RuleCommand(rule.weekday(), rule.localStartTime(), rule.durationMinutes()))
@@ -51,49 +51,49 @@ public class ScheduleController {
     }
 
     @GetMapping("/groups/{id}/schedule-impact")
-    @Operation(summary = "Ver clases futuras afectadas por un cambio de horario")
+    @Operation(summary = "View future classes affected by a schedule change")
     List<Map<String, Object>> impact(@PathVariable UUID id, @RequestParam LocalDate from, @RequestParam LocalDate to) {
         return scheduling.scheduleImpact(id, from, to);
     }
 
     @GetMapping("/teacher-blocks")
-    @Operation(summary = "Listar bloqueos de la profesora")
+    @Operation(summary = "List teacher blocks")
     List<Map<String, Object>> blocks() {
         return scheduling.listBlocks();
     }
 
     @PostMapping("/teacher-blocks")
-    @Operation(summary = "Bloquear un intervalo", description = "Esos días se excluyen al generar el mes; no abortan la confirmación.")
+    @Operation(summary = "Block a time range", description = "Those days are excluded when the month is generated. They do not abort the confirmation.")
     Map<String, Object> createBlock(@RequestBody ApiRequests.BlockRequest request) {
         return scheduling.createBlock(request.startsAt(), request.endsAt(), request.reason());
     }
 
     @DeleteMapping("/teacher-blocks/{id}")
-    @Operation(summary = "Quitar un bloqueo futuro")
+    @Operation(summary = "Remove a future block")
     ResponseEntity<Void> deleteBlock(@PathVariable UUID id) {
         scheduling.deleteBlock(id);
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/groups/{id}/generation-preview")
-    @Operation(summary = "Previsualizar el mes", description = "Devuelve la huella, las clases, las exclusiones y los conflictos. No escribe nada.")
+    @Operation(summary = "Preview the month", description = "Returns the fingerprint, classes, exclusions, and conflicts. It writes nothing.")
     Map<String, Object> preview(@PathVariable UUID id, @RequestBody ApiRequests.PeriodRequest request) {
         return scheduling.preview(id, YearMonth.parse(request.period()));
     }
 
     @PostMapping("/groups/{id}/generate")
-    @Operation(summary = "Confirmar el mes", description = "Exige la huella de la vista previa. Repetir la misma huella devuelve las sesiones existentes. Un conflicto aborta todo el mes.")
+    @Operation(summary = "Confirm the month", description = "Requires the preview fingerprint. Repeating the same fingerprint returns the existing sessions. A conflict aborts the whole month.")
     Map<String, Object> generate(@PathVariable UUID id, @RequestBody ApiRequests.GenerateRequest request,
-                                @Parameter(description = "Misma clave y mismo cuerpo devuelven la respuesta ya guardada.")
+                                @Parameter(description = "The same key and the same body return the stored response.")
                                 @RequestHeader(value = "Idempotency-Key", required = false) String key) {
         return scheduling.generate(id, YearMonth.parse(request.period()), request.fingerprint(), key);
     }
 
     @GetMapping("/sessions")
-    @Operation(summary = "Agenda entre dos instantes", description = "from y to son obligatorios. El rango máximo es 366 días.")
+    @Operation(summary = "Schedule between two instants", description = "from and to are required. The maximum range is 366 days.")
     PageResponse<Map<String, Object>> sessions(
-            @Parameter(description = "Inicio inclusive, en UTC.") @RequestParam Instant from,
-            @Parameter(description = "Fin exclusive, en UTC.") @RequestParam Instant to,
+            @Parameter(description = "Inclusive start, in UTC.") @RequestParam Instant from,
+            @Parameter(description = "Exclusive end, in UTC.") @RequestParam Instant to,
             @RequestParam(required = false) UUID groupId,
             @RequestParam(required = false) UUID studentId,
             @RequestParam(defaultValue = "0") int page,
@@ -102,33 +102,33 @@ public class ScheduleController {
     }
 
     @PostMapping("/sessions")
-    @Operation(summary = "Crear una clase manual")
+    @Operation(summary = "Create a manual class")
     Map<String, Object> createSession(@RequestBody ApiRequests.ManualSessionRequest request,
                                      @RequestHeader(value = "Idempotency-Key", required = false) String key) {
         return scheduling.createManual(request.groupId(), request.startsAt(), request.durationMinutes(), request.enrollmentIds(), request.reason(), key);
     }
 
     @GetMapping("/sessions/{id}")
-    @Operation(summary = "Ver una clase", description = "La profesora ve a todos los participantes. El alumno solo ve su participación.")
+    @Operation(summary = "View a class", description = "The teacher sees every participant. The student sees only their own participation.")
     Map<String, Object> session(@PathVariable UUID id) {
         return scheduling.getSession(id);
     }
 
     @PostMapping("/sessions/{id}/participants/preview")
-    @Operation(summary = "Previsualizar altas en una clase", description = "Calcula importe y huella. No ocupa el cupo.")
+    @Operation(summary = "Preview adding students to a class", description = "Calculates the amount and fingerprint. It does not take a seat.")
     Map<String, Object> participantPreview(@PathVariable UUID id, @RequestBody ApiRequests.ParticipantsRequest request) {
         return scheduling.participantPreview(id, request.enrollmentIds());
     }
 
     @PostMapping("/sessions/{id}/participants")
-    @Operation(summary = "Agregar participantes", description = "Exige la huella de la vista previa y respeta el cupo congelado de la sesión.")
+    @Operation(summary = "Add participants", description = "Requires the preview fingerprint and respects the seat count frozen on the session.")
     Map<String, Object> addParticipants(@PathVariable UUID id, @RequestBody ApiRequests.ParticipantsConfirm request,
                                        @RequestHeader(value = "Idempotency-Key", required = false) String key) {
         return scheduling.addParticipants(id, request.version(), request.fingerprint(), request.enrollmentIds(), key);
     }
 
     @PostMapping("/sessions/{id}/reschedule")
-    @Operation(summary = "Mover una clase", description = "Conserva la duración y los cargos. El mes de cobro no cambia.")
+    @Operation(summary = "Move a class", description = "Keeps the duration and the charges. The billing month does not change.")
     Map<String, Object> reschedule(@PathVariable UUID id, @RequestBody ApiRequests.RescheduleRequest request) {
         return scheduling.reschedule(id, request.version(), request.startsAt(), request.reason());
     }

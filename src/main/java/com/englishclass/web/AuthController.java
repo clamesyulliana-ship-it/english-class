@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1")
-@Tag(name = "Autenticación")
+@Tag(name = "Authentication")
 public class AuthController {
 
     private final AuthService auth;
@@ -38,7 +38,7 @@ public class AuthController {
     }
 
     @PostMapping("/auth/register")
-    @Operation(summary = "Registrar una docente", description = "Alta pública. Crea la ficha de la docente y no acepta un rol. La cuenta queda pendiente hasta confirmar el correo.")
+    @Operation(summary = "Register a teacher", description = "Public signup. Creates the teacher profile and does not accept a role. The account stays pending until the email is confirmed.")
     @SecurityRequirements
     ResponseEntity<Map<String, String>> register(@RequestBody RegisterRequest request) {
         auth.register(request.email(), request.password(), request.displayName(), request.timezone());
@@ -46,7 +46,7 @@ public class AuthController {
     }
 
     @GetMapping(value = "/auth/confirm-email", produces = MediaType.TEXT_HTML_VALUE)
-    @Operation(summary = "Confirmar el correo desde el enlace", description = "El enlace del correo abre esta página y activa la cuenta.")
+    @Operation(summary = "Confirm the email from the link", description = "The email link opens this page and activates the account.")
     @SecurityRequirements
     ResponseEntity<String> confirmPage(@RequestParam(name = "token", required = false) String token) {
         try {
@@ -58,7 +58,7 @@ public class AuthController {
     }
 
     @PostMapping("/auth/confirm-email")
-    @Operation(summary = "Confirmar el correo con el token")
+    @Operation(summary = "Confirm the email with the token")
     @SecurityRequirements
     ResponseEntity<Void> confirm(@RequestBody TokenRequest request) {
         auth.confirmEmail(request.token());
@@ -66,7 +66,7 @@ public class AuthController {
     }
 
     @PostMapping("/auth/resend-confirmation")
-    @Operation(summary = "Reenviar la confirmación", description = "La respuesta es la misma si el correo no tiene una cuenta pendiente.")
+    @Operation(summary = "Resend the confirmation", description = "The response is the same when the email has no pending account.")
     @SecurityRequirements
     ResponseEntity<Map<String, String>> resend(@RequestBody EmailRequest request) {
         auth.resendConfirmation(request.email());
@@ -74,7 +74,7 @@ public class AuthController {
     }
 
     @PostMapping("/auth/login")
-    @Operation(summary = "Iniciar sesión", description = "El access token dura 10 minutos. El refresh viaja en la cookie HttpOnly ec_refresh.")
+    @Operation(summary = "Log in", description = "The access token lasts 10 minutes. The refresh token is sent in the HttpOnly cookie ec_refresh.")
     @SecurityRequirements
     ResponseEntity<Map<String, Object>> login(@RequestBody LoginRequest request, HttpServletRequest http) {
         var result = auth.login(request.email(), request.password());
@@ -83,14 +83,14 @@ public class AuthController {
     }
 
     @GetMapping("/auth/csrf")
-    @Operation(summary = "Obtener el token CSRF", description = "Hace falta para refrescar la sesión y para cerrarla, porque esas dos rutas usan la cookie.")
+    @Operation(summary = "Get the CSRF token", description = "Required to refresh or close the session, because those two routes use the cookie.")
     @SecurityRequirements
     Map<String, String> csrf(CsrfToken token) {
         return Map.of("token", token.getToken(), "headerName", token.getHeaderName());
     }
 
     @PostMapping("/auth/refresh")
-    @Operation(summary = "Rotar el refresh", description = "El token anterior queda invalidado. Reutilizarlo revoca toda la familia.")
+    @Operation(summary = "Rotate the refresh token", description = "The previous token is invalidated. Reusing it revokes the whole family.")
     @SecurityRequirements
     ResponseEntity<Map<String, Object>> refresh(HttpServletRequest request) {
         var result = auth.refresh(cookie(request));
@@ -99,7 +99,7 @@ public class AuthController {
     }
 
     @PostMapping("/auth/logout")
-    @Operation(summary = "Cerrar esta sesión", description = "Revoca la familia del refresh. El access token sigue válido hasta que venza, como máximo 10 minutos.")
+    @Operation(summary = "Log out of this session", description = "Revokes the refresh family. The access token stays valid until it expires, at most 10 minutes.")
     @SecurityRequirements
     ResponseEntity<Void> logout(HttpServletRequest request) {
         auth.logout(cookie(request));
@@ -107,7 +107,7 @@ public class AuthController {
     }
 
     @PostMapping("/auth/logout-all")
-    @Operation(summary = "Cerrar todas las sesiones", description = "Sube securityVersion e invalida los access tokens ya emitidos.")
+    @Operation(summary = "Log out of every session", description = "Increments securityVersion and invalidates access tokens that were already issued.")
     @SecurityRequirement(name = "bearer")
     ResponseEntity<Void> logoutAll() {
         auth.logoutAll(currentUser.require());
@@ -115,7 +115,7 @@ public class AuthController {
     }
 
     @PostMapping("/auth/forgot-password")
-    @Operation(summary = "Pedir un restablecimiento", description = "La respuesta es la misma si el correo no existe.")
+    @Operation(summary = "Request a password reset", description = "The response is the same when the email does not exist.")
     @SecurityRequirements
     Map<String, String> forgot(@RequestBody EmailRequest request) {
         auth.forgotPassword(request.email());
@@ -123,7 +123,7 @@ public class AuthController {
     }
 
     @PostMapping("/auth/reset-password")
-    @Operation(summary = "Elegir una contraseña nueva con el token recibido")
+    @Operation(summary = "Set a new password with the received token")
     @SecurityRequirements
     ResponseEntity<Void> reset(@RequestBody ResetRequest request) {
         auth.resetPassword(request.token(), request.password());
@@ -131,7 +131,7 @@ public class AuthController {
     }
 
     @PostMapping("/auth/accept-invitation")
-    @Operation(summary = "Aceptar una invitación", description = "El cuerpo no admite un campo role. Un campo desconocido se rechaza.")
+    @Operation(summary = "Accept an invitation", description = "The body does not accept a role field. An unknown field is rejected.")
     @SecurityRequirements
     ResponseEntity<Void> accept(@RequestBody AcceptInvitationRequest request) {
         auth.acceptInvitation(request.token(), request.password(), request.displayName());
@@ -139,7 +139,7 @@ public class AuthController {
     }
 
     @PostMapping("/auth/change-password")
-    @Operation(summary = "Cambiar la contraseña", description = "Invalida las sesiones abiertas.")
+    @Operation(summary = "Change the password", description = "Invalidates open sessions.")
     @SecurityRequirement(name = "bearer")
     ResponseEntity<Void> change(@RequestBody ChangePasswordRequest request) {
         auth.changePassword(currentUser.require(), request.currentPassword(), request.newPassword(), request.version());
@@ -147,14 +147,14 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    @Operation(summary = "Ver el perfil autenticado")
+    @Operation(summary = "View the authenticated profile")
     @SecurityRequirement(name = "bearer")
     Map<String, Object> me() {
         return auth.me(currentUser.require());
     }
 
     @PatchMapping("/me")
-    @Operation(summary = "Actualizar nombre o zona horaria")
+    @Operation(summary = "Update the name or time zone")
     @SecurityRequirement(name = "bearer")
     Map<String, Object> patchMe(@RequestBody PatchMeRequest request) {
         return auth.patchMe(currentUser.require(), request.displayName(), request.timezone(), request.version());
@@ -186,10 +186,10 @@ public class AuthController {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = false)
-    @Schema(description = "Registro de una docente. La zona horaria es opcional y, si falta, queda America/Montevideo. Un campo role se rechaza.")
+    @Schema(description = "Teacher signup. Time zone is optional and defaults to America/Montevideo. A role field is rejected.")
     public record RegisterRequest(
             @NotBlank @Schema(example = "ana.costa@example.com") String email,
-            @NotBlank @Schema(description = "Mínimo 12 caracteres.") String password,
+            @NotBlank @Schema(description = "At least 12 characters.") String password,
             @NotBlank @Schema(example = "Ana Costa") String displayName,
             @Schema(example = "America/Montevideo") String timezone) {
     }
@@ -198,10 +198,10 @@ public class AuthController {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = false)
-    @Schema(description = "Credenciales. El correo se compara sin distinguir mayúsculas.")
+    @Schema(description = "Credentials. The email is compared without regard to case.")
     public record LoginRequest(
             @NotBlank @Schema(example = "profe@example.com") String email,
-            @NotBlank @Schema(description = "Mínimo 12 caracteres.") String password) {
+            @NotBlank @Schema(description = "At least 12 characters.") String password) {
     }
 
     public record EmailRequest(@Schema(example = "profe@example.com") String email) {

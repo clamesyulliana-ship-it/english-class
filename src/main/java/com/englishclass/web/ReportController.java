@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1")
-@Tag(name = "Informes")
+@Tag(name = "Reports")
 @SecurityRequirement(name = "bearer")
 public class ReportController {
 
@@ -25,13 +25,13 @@ public class ReportController {
     }
 
     @GetMapping("/reports/monthly")
-    @Operation(summary = "Informe del mes", description = "Cuenta cada clase COMPLETED una vez. El dinero se separa por moneda.")
-    Map<String, Object> monthly(@Parameter(description = "Mes, por ejemplo 2026-02.", example = "2026-02") @RequestParam String period) {
+    @Operation(summary = "Monthly report", description = "Counts each COMPLETED class once. Money is separated by currency.")
+    Map<String, Object> monthly(@Parameter(description = "Month, for example 2026-02.", example = "2026-02") @RequestParam String period) {
         return reports.monthly(YearMonth.parse(period));
     }
 
     @GetMapping("/reports/annual")
-    @Operation(summary = "Informe del año", description = "Doce meses, cada uno con el mismo criterio que el informe mensual.")
+    @Operation(summary = "Annual report", description = "Twelve months, each using the same rules as the monthly report.")
     Map<String, Object> annual(@Parameter(example = "2026") @RequestParam int year) {
         return reports.annual(year);
     }

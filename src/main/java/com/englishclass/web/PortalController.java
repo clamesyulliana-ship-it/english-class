@@ -40,35 +40,35 @@ public class PortalController {
     }
 
     @GetMapping("/me/sessions")
-    @Operation(summary = "Mis clases", description = "Solo las sesiones del alumno autenticado. No incluye compañeros, tarifas ni notas privadas.")
+    @Operation(summary = "My classes", description = "Only the authenticated student sessions. It does not include classmates, rates, or private notes.")
     PageResponse<Map<String, Object>> mySessions(
-            @Parameter(description = "Inicio inclusive, en UTC.") @RequestParam Instant from,
-            @Parameter(description = "Fin exclusive, en UTC.") @RequestParam Instant to,
+            @Parameter(description = "Inclusive start, in UTC.") @RequestParam Instant from,
+            @Parameter(description = "Exclusive end, in UTC.") @RequestParam Instant to,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return scheduling.agenda(from, to, null, currentUser.require().studentId(), ApiPages.page(page), ApiPages.size(size));
     }
 
     @GetMapping("/me/statements")
-    @Operation(summary = "Mis liquidaciones")
+    @Operation(summary = "My statements")
     List<Map<String, Object>> myStatements() {
         return billing.ownStatements(currentUser.require());
     }
 
     @GetMapping("/me/payments")
-    @Operation(summary = "Mis pagos")
+    @Operation(summary = "My payments")
     List<Map<String, Object>> myPayments() {
         return billing.ownPayments(currentUser.require());
     }
 
     @GetMapping("/me/makeup-entitlements")
-    @Operation(summary = "Mis recuperaciones")
+    @Operation(summary = "My make-up classes")
     List<Map<String, Object>> myMakeups() {
         return attendance.listMakeups(null, null);
     }
 
     @GetMapping("/me/account-summary")
-    @Operation(summary = "Mi resumen", description = "Deuda por moneda y clases por recuperar, por separado.")
+    @Operation(summary = "My summary", description = "Debt by currency and classes still to recover, kept separate.")
     Map<String, Object> mySummary() {
         return reports.portalSummary();
     }
