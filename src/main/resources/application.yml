@@ -63,12 +63,11 @@ app:
     invitation-per-minute: 10
     register-per-minute: 5
   cors:
-    allowed-origins:
-      - http://localhost:5173
+    allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,http://localhost:43147,http://127.0.0.1:43147}
   cookie:
     name: ec_refresh
     secure: false
-    same-site: Lax
+    same-site: ${APP_COOKIE_SAME_SITE:Lax}
     path: /api/v1/auth
   mail:
     expose-mailbox: false

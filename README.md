@@ -16,7 +16,7 @@ La especificación completa está en [docs/ENGLISH_CLASS_API_SPEC.md](docs/ENGLI
 | Maven Wrapper | 3.9.9 |
 | Testcontainers | el de la BOM de Spring Boot 4; artefacto `testcontainers-postgresql` |
 
-Hibernate usa `ddl-auto=validate`. El esquema lo crea Flyway. No hay microservicios, mensajería ni frontend.
+Hibernate usa `ddl-auto=validate`. El esquema lo crea Flyway. No hay microservicios ni mensajería. El frontend de la profesora está en [`web/`](web/README.md).
 
 ## Requisitos
 
@@ -51,6 +51,17 @@ Con el perfil `local`, OpenAPI está en `/v3/api-docs` y Swagger UI en `/swagger
 El perfil `prod` exige la URL de la base y las claves. Publica Swagger. El buzón de desarrollo queda apagado y la cookie de refresh lleva `Secure`.
 
 `docker compose up` levanta Postgres y la API. Antes hay que generar `.secrets/`. El usuario de Compose es dueño del esquema porque la aplicación ejecuta Flyway. En un servidor real conviene un usuario migrador y otro de ejecución sin permiso de DDL.
+
+## Frontend
+
+```sh
+cd web
+cp .env.example .env.local
+npm install
+npm run dev
+```
+
+Queda en `http://127.0.0.1:43147`. `NEXT_PUBLIC_API_URL` es la base de la API y, si no se define, usa `https://api-production-0475e4e4.up.railway.app`. El detalle está en [web/README.md](web/README.md).
 
 ## Pruebas
 
