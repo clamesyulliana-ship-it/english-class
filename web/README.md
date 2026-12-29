@@ -1,8 +1,8 @@
 # English Class — frontend
 
-Interfaz en español para la profesora y un portal simple para el alumno.
+Teacher dashboard and a simple student portal. The default language is English. Spanish can be selected with the English / Español switch, and the choice is kept in the browser.
 
-## Cómo correrlo
+## Run it
 
 ```sh
 cd web
@@ -11,10 +11,10 @@ npm install
 npm run dev
 ```
 
-El servidor de desarrollo queda en `http://127.0.0.1:43147`.
+The development server is at `http://127.0.0.1:43147`.
 
-`NEXT_PUBLIC_API_URL` apunta a la API. Si no se define, se usa `https://api-production-0475e4e4.up.railway.app`.
+`NEXT_PUBLIC_API_URL` points at the API. If it is not set, the app uses `https://api-production-0475e4e4.up.railway.app`.
 
-En esta primera versión el navegador llama a `/api/v1` del propio Next y el servidor reenvía a esa URL. Así el login funciona aunque la API publicada todavía solo acepte el origen `http://localhost:5173`. Para hablarle directo a la API desde el navegador, `NEXT_PUBLIC_API_DIRECT=true` y el origen del frontend tiene que estar en `APP_CORS_ALLOWED_ORIGINS`.
+In this first version the browser calls `/api/v1` on Next, and the server forwards the request to that URL. Login works even though the published API still allows only the origin `http://localhost:5173`. To call the API directly from the browser, set `NEXT_PUBLIC_API_DIRECT=true` and make sure the frontend origin is listed in `APP_CORS_ALLOWED_ORIGINS`.
 
-La renovación de sesión usa la cookie `ec_refresh`. Esa cookie hoy es `SameSite=Lax`, así que un frontend en otro sitio (por ejemplo Vercel) no la va a mandar a Railway. El access token dura unos 10 minutos y alcanza para entrar. Cuando el frontend viva en otro origen, la API va a necesitar el origen en CORS y, si no hay proxy, `SameSite=None` con cookie `Secure`.
+Session refresh uses the `ec_refresh` cookie. That cookie is still `SameSite=Lax`, so a frontend on another site (for example Vercel) will not send it to Railway. The access token lasts about 10 minutes and is enough to sign in. When the frontend lives on another origin, the API will need that origin in CORS and, without the proxy, `SameSite=None` with a `Secure` cookie.

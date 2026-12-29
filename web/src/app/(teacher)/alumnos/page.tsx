@@ -9,14 +9,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api, errorMessage } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
 import type { Page, Student } from "@/lib/types";
 import { toast } from "sonner";
 
 export default function StudentsPage() {
+  const { t, locale } = useI18n();
   const [query, setQuery] = useState("");
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [open, setOpen] = useState(false);
   const [fullName, setFullName] = useState("");
   const [contactEmail, setContactEmail] = useState("");
@@ -31,7 +33,7 @@ export default function StudentsPage() {
       const page = await api<Page<Student>>(`/students?q=${encodeURIComponent(q)}&size=50&sort=fullName`);
       setStudents(page.items);
     } catch (err) {
-      setError(errorMessage(err));
+      setError(err);
     } finally {
       setLoading(false);
     }
@@ -55,14 +57,14 @@ export default function StudentsPage() {
           timezone,
         },
       });
-      toast.success("Ficha creada. El acceso al portal se invita después.");
+      toast.success(t("students.created"));
       setOpen(false);
       setFullName("");
       setContactEmail("");
       setPhone("");
       await load();
     } catch (err) {
-      toast.error(errorMessage(err));
+      toast.error(errorMessage(err, locale));
     } finally {
       setSaving(false);
     }
@@ -72,10 +74,10 @@ export default function StudentsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Alumnos</h1>
-          <p className="mt-1 text-sm text-slate-500">La ficha no crea el inicio de sesión. Eso se hace con la invitación.</p>
+          <h1 className="text-2xl font-semibold">{t("students.title")}</h1>
+          <p className="mt-1 text-sm text-slate-500">{t("students.subtitle")}</p>
         </div>
-        <Button onClick={() => setOpen(true)}>Nuevo alumno</Button>
+        <Button onClick={() => setOpen(true)}>{t("students.new")}</Button>
       </div>
       <form
         className="flex gap-2"
@@ -84,19 +86,19 @@ export default function StudentsPage() {
           void load();
         }}
       >
-        <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar por nombre o correo" />
+        <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("students.search")} />
         <Button type="submit" variant="outline">
-          Buscar
+          {t("students.searchBtn")}
         </Button>
       </form>
-      <PageState loading={loading} error={error} empty={!loading && students.length === 0} emptyText="Todavía no hay alumnos. Creá la primera ficha.">
+      <PageState loading={loading} error={error ? errorMessage(error, locale) : null} empty={!loading && students.length === 0} emptyText={t("students.empty")}>
         <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Nombre</TableHead>
-                <TableHead>Correo</TableHead>
-                <TableHead>Portal</TableHead>
+                <TableHead>{t("students.name")}</TableHead>
+                <TableHead>{t("students.email")}</TableHead>
+                <TableHead>{t("students.portal")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -108,7 +110,7 @@ export default function StudentsPage() {
                     </Link>
                   </TableCell>
                   <TableCell>{student.contactEmail || "—"}</TableCell>
-                  <TableCell>{student.userId ? "Invitado" : "Sin acceso"}</TableCell>
+                  <TableCell>{student.userId ? t("students.invited") : t("students.noAccess")}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -118,30 +120,30 @@ export default function StudentsPage() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Nueva ficha de alumno</DialogTitle>
-            <DialogDescription>Esto guarda los datos del alumno. No crea su usuario.</DialogDescription>
+            <DialogTitle>{t("students.dialogTitle")}</DialogTitle>
+            <DialogDescription>{t("students.dialogBody")}</DialogDescription>
           </DialogHeader>
           <form id="student-form" className="space-y-3" onSubmit={createStudent}>
             <div className="space-y-2">
-              <Label htmlFor="fullName">Nombre completo</Label>
+              <Label htmlFor="fullName">{t("students.fullName")}</Label>
               <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="contactEmail">Correo de contacto</Label>
+              <Label htmlFor="contactEmail">{t("students.contactEmail")}</Label>
               <Input id="contactEmail" type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="phone">Teléfono</Label>
+              <Label htmlFor="phone">{t("students.phone")}</Label>
               <Input id="phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="timezone">Zona horaria</Label>
+              <Label htmlFor="timezone">{t("auth.timezone")}</Label>
               <Input id="timezone" value={timezone} onChange={(e) => setTimezone(e.target.value)} required />
             </div>
           </form>
           <DialogFooter>
             <Button type="submit" form="student-form" disabled={saving}>
-              {saving ? "Guardando…" : "Crear ficha"}
+              {saving ? t("auth.saving") : t("students.create")}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -8,26 +8,27 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, errorMessage } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
 
 function ConfirmEmailForm() {
   const params = useSearchParams();
+  const { t, locale } = useI18n();
   const initial = params.get("token") || "";
   const [token, setToken] = useState(initial);
-  const [status, setStatus] = useState<"idle" | "ok" | "error">(initial ? "idle" : "idle");
-  const [message, setMessage] = useState<string | null>(null);
+  const [status, setStatus] = useState<"idle" | "ok" | "error">("idle");
+  const [error, setError] = useState<unknown>(null);
   const [pending, setPending] = useState(false);
   const started = useRef(false);
 
   async function confirm(value: string) {
     setPending(true);
-    setMessage(null);
+    setError(null);
     try {
       await api("/auth/confirm-email", { method: "POST", auth: false, body: { token: value } });
       setStatus("ok");
-      setMessage("Correo confirmado. Ya podés iniciar sesión.");
     } catch (err) {
       setStatus("error");
-      setMessage(errorMessage(err) || "El enlace no sirve. Pedí otro correo de confirmación.");
+      setError(err);
     } finally {
       setPending(false);
     }
@@ -48,26 +49,26 @@ function ConfirmEmailForm() {
   }
 
   return (
-    <AuthShell title="Confirmar correo" subtitle="Esta página activa la cuenta docente con el token del mensaje.">
+    <AuthShell title={t("auth.confirmTitle")} subtitle={t("auth.confirmSubtitle")}>
       {status === "ok" ? (
         <div className="space-y-4">
-          <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{message}</p>
+          <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{t("auth.confirmOk")}</p>
           <Link href="/login" className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground">
-            Ir a iniciar sesión
+            {t("auth.goLogin")}
           </Link>
         </div>
       ) : (
         <form className="space-y-4" onSubmit={onSubmit}>
           <div className="space-y-2">
-            <Label htmlFor="token">Token de confirmación</Label>
+            <Label htmlFor="token">{t("auth.confirmToken")}</Label>
             <Input id="token" value={token} onChange={(e) => setToken(e.target.value)} required />
           </div>
-          {message ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{message}</p> : null}
+          {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{errorMessage(error, locale)}</p> : null}
           <Button type="submit" className="h-10 w-full" disabled={pending}>
-            {pending ? "Confirmando…" : "Confirmar correo"}
+            {pending ? t("auth.confirming") : t("auth.confirm")}
           </Button>
           <Link href="/registro/revisar-correo" className="block text-center text-sm text-[#1a237e] hover:underline">
-            Reenviar el correo
+            {t("auth.resendLink")}
           </Link>
         </form>
       )}
@@ -75,9 +76,14 @@ function ConfirmEmailForm() {
   );
 }
 
+function LoadingFallback() {
+  const { t } = useI18n();
+  return <div className="p-8 text-sm text-slate-500">{t("state.loading")}</div>;
+}
+
 export default function ConfirmEmailPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-sm text-slate-500">Cargando…</div>}>
+    <Suspense fallback={<LoadingFallback />}>
       <ConfirmEmailForm />
     </Suspense>
   );

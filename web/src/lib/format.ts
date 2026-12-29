@@ -1,10 +1,16 @@
+import { Locale, translate } from "@/lib/messages";
+
 const ZONE = "America/Montevideo";
 
-export function formatDateTime(iso?: string | null): string {
+function tag(locale: Locale) {
+  return locale === "es" ? "es-UY" : "en-US";
+}
+
+export function formatDateTime(iso?: string | null, locale: Locale = "en"): string {
   if (!iso) return "—";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return new Intl.DateTimeFormat("es-UY", {
+  return new Intl.DateTimeFormat(tag(locale), {
     timeZone: ZONE,
     weekday: "short",
     day: "2-digit",
@@ -15,11 +21,11 @@ export function formatDateTime(iso?: string | null): string {
   }).format(date);
 }
 
-export function formatDate(iso?: string | null): string {
+export function formatDate(iso?: string | null, locale: Locale = "en"): string {
   if (!iso) return "—";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return new Intl.DateTimeFormat("es-UY", {
+  return new Intl.DateTimeFormat(tag(locale), {
     timeZone: ZONE,
     day: "2-digit",
     month: "short",
@@ -27,50 +33,30 @@ export function formatDate(iso?: string | null): string {
   }).format(date);
 }
 
-export function formatTime(iso?: string | null): string {
+export function formatTime(iso?: string | null, locale: Locale = "en"): string {
   if (!iso) return "—";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return new Intl.DateTimeFormat("es-UY", {
+  return new Intl.DateTimeFormat(tag(locale), {
     timeZone: ZONE,
     hour: "2-digit",
     minute: "2-digit",
   }).format(date);
 }
 
-export function greeting(name?: string | null): string {
+export function greeting(name?: string | null, locale: Locale = "en"): string {
   const hour = Number(
     new Intl.DateTimeFormat("en-US", { timeZone: ZONE, hour: "numeric", hour12: false }).format(new Date()),
   );
-  const hello = hour < 12 ? "Buenos días" : hour < 19 ? "Buenas tardes" : "Buenas noches";
+  const hello = hour < 12 ? translate(locale, "greet.morning") : hour < 19 ? translate(locale, "greet.afternoon") : translate(locale, "greet.evening");
   return name ? `${hello}, ${name}` : hello;
 }
 
-export function statusLabel(status?: string | null): string {
-  const labels: Record<string, string> = {
-    SCHEDULED: "Programada",
-    COMPLETED: "Cerrada",
-    CANCELLED: "Cancelada",
-    ACTIVE: "Activo",
-    PAUSED: "Pausado",
-    ENDED: "Finalizado",
-    UNPAID: "Impaga",
-    PARTIALLY_PAID: "Pago parcial",
-    PAID: "Paga",
-    VOID: "Anulada",
-    OPEN: "Abierta",
-    RESERVED: "Reservada",
-    FULFILLED: "Usada",
-    FORFEITED: "Perdida",
-    INDIVIDUAL: "Individual",
-    GROUP: "Grupal",
-    EXPECTED: "Esperada",
-    ATTENDED: "Asistió",
-    NO_SHOW: "Falta",
-    DRAFT: "Borrador",
-    ISSUED: "Emitida",
-  };
-  return (status && labels[status]) || status || "—";
+export function statusLabel(status?: string | null, locale: Locale = "en"): string {
+  if (!status) return "—";
+  const key = `status.${status}`;
+  const text = translate(locale, key);
+  return text === key ? status : text;
 }
 
 export function upcomingRange(days = 14): { from: string; to: string } {

@@ -6,13 +6,15 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { api, errorMessage } from "@/lib/api";
 import { formatDate, formatTime, statusLabel } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import type { Group, Page, SessionItem } from "@/lib/types";
 
 export default function CalendarPage() {
+  const { t, locale } = useI18n();
   const [sessions, setSessions] = useState<SessionItem[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   useEffect(() => {
     const from = new Date();
@@ -28,28 +30,28 @@ export default function CalendarPage() {
         setSessions(agenda.items);
         setGroups(groupList);
       })
-      .catch((err) => setError(errorMessage(err)))
+      .catch((err) => setError(err))
       .finally(() => setLoading(false));
   }, []);
 
   const grouped = useMemo(() => {
     const map = new Map<string, SessionItem[]>();
     for (const session of sessions) {
-      const key = formatDate(session.startsAt);
+      const key = formatDate(session.startsAt, locale);
       map.set(key, [...(map.get(key) || []), session]);
     }
     return [...map.entries()];
-  }, [sessions]);
+  }, [sessions, locale]);
 
-  const groupName = (id: string) => groups.find((group) => group.id === id)?.name || "Grupo";
+  const groupName = (id: string) => groups.find((group) => group.id === id)?.name || t("dash.group");
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Calendario</h1>
-        <p className="mt-1 text-sm text-slate-500">Clases del mes actual y el siguiente, en America/Montevideo.</p>
+        <h1 className="text-2xl font-semibold">{t("cal.title")}</h1>
+        <p className="mt-1 text-sm text-slate-500">{t("cal.subtitle")}</p>
       </div>
-      <PageState loading={loading} error={error} empty={!loading && sessions.length === 0} emptyText="No hay clases en este período.">
+      <PageState loading={loading} error={error ? errorMessage(error, locale) : null} empty={!loading && sessions.length === 0} emptyText={t("cal.empty")}>
         <div className="space-y-4">
           {grouped.map(([day, items]) => (
             <Card key={day} className="shadow-sm">
@@ -62,10 +64,10 @@ export default function CalendarPage() {
                     <div>
                       <p className="font-medium">{groupName(session.groupId)}</p>
                       <p className="text-sm text-slate-500">
-                        {formatTime(session.startsAt)}–{formatTime(session.endsAt)}
+                        {formatTime(session.startsAt, locale)}–{formatTime(session.endsAt, locale)}
                       </p>
                     </div>
-                    <Badge variant="secondary">{statusLabel(session.status)}</Badge>
+                    <Badge variant="secondary">{statusLabel(session.status, locale)}</Badge>
                   </div>
                 ))}
               </CardContent>

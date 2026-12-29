@@ -8,10 +8,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, errorMessage } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
 import { toast } from "sonner";
 
 export default function ProfilePage() {
   const { me, reload, logout } = useAuth();
+  const { t, locale } = useI18n();
   const router = useRouter();
   const [displayName, setDisplayName] = useState(me?.displayName || "");
   const [timezone, setTimezone] = useState(me?.timezone || "America/Montevideo");
@@ -30,9 +32,9 @@ export default function ProfilePage() {
     try {
       await api("/me", { method: "PATCH", body: { version: me.version, displayName, timezone } });
       await reload();
-      toast.success("Perfil actualizado.");
+      toast.success(t("profile.saved"));
     } catch (err) {
-      toast.error(errorMessage(err));
+      toast.error(errorMessage(err, locale));
     }
   }
 
@@ -44,52 +46,52 @@ export default function ProfilePage() {
         method: "POST",
         body: { version: me.version, currentPassword, newPassword },
       });
-      toast.success("Contraseña cambiada. Volvé a iniciar sesión.");
+      toast.success(t("profile.changed"));
       await logout();
       router.replace("/login");
     } catch (err) {
-      toast.error(errorMessage(err));
+      toast.error(errorMessage(err, locale));
     }
   }
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Perfil</h1>
+      <h1 className="text-2xl font-semibold">{t("profile.title")}</h1>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="shadow-sm">
           <CardHeader>
-            <CardTitle>Datos de la cuenta</CardTitle>
+            <CardTitle>{t("profile.account")}</CardTitle>
           </CardHeader>
           <CardContent>
             <form className="space-y-3" onSubmit={saveProfile}>
               <p className="text-sm text-slate-500">{me?.email}</p>
               <div className="space-y-2">
-                <Label htmlFor="displayName">Nombre</Label>
+                <Label htmlFor="displayName">{t("profile.name")}</Label>
                 <Input id="displayName" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="timezone">Zona horaria</Label>
+                <Label htmlFor="timezone">{t("profile.timezone")}</Label>
                 <Input id="timezone" value={timezone} onChange={(e) => setTimezone(e.target.value)} />
               </div>
-              <Button type="submit">Guardar</Button>
+              <Button type="submit">{t("profile.save")}</Button>
             </form>
           </CardContent>
         </Card>
         <Card className="shadow-sm">
           <CardHeader>
-            <CardTitle>Cambiar contraseña</CardTitle>
+            <CardTitle>{t("profile.password")}</CardTitle>
           </CardHeader>
           <CardContent>
             <form className="space-y-3" onSubmit={changePassword}>
               <div className="space-y-2">
-                <Label htmlFor="current">Contraseña actual</Label>
+                <Label htmlFor="current">{t("profile.current")}</Label>
                 <Input id="current" type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="next">Nueva contraseña</Label>
+                <Label htmlFor="next">{t("profile.next")}</Label>
                 <Input id="next" type="password" minLength={12} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} required />
               </div>
-              <Button type="submit">Actualizar contraseña</Button>
+              <Button type="submit">{t("profile.update")}</Button>
             </form>
           </CardContent>
         </Card>

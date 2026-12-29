@@ -16,24 +16,27 @@ import {
   UserRound,
   Users,
 } from "lucide-react";
+import { LanguageSwitch } from "@/components/language-switch";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { isTeacher, useAuth } from "@/components/auth-provider";
+import { useI18n } from "@/lib/i18n";
 
 const NAV = [
-  { href: "/inicio", label: "Inicio", icon: LayoutDashboard },
-  { href: "/calendario", label: "Calendario", icon: CalendarDays },
-  { href: "/alumnos", label: "Alumnos", icon: GraduationCap },
-  { href: "/grupos", label: "Grupos", icon: Users },
-  { href: "/agenda", label: "Agenda", icon: BookOpen },
-  { href: "/asistencia", label: "Asistencia", icon: ClipboardCheck },
-  { href: "/cobros", label: "Cobros", icon: CreditCard },
-  { href: "/informes", label: "Informes", icon: FileBarChart },
-  { href: "/perfil", label: "Perfil", icon: UserRound },
+  { href: "/inicio", key: "nav.home", icon: LayoutDashboard },
+  { href: "/calendario", key: "nav.calendar", icon: CalendarDays },
+  { href: "/alumnos", key: "nav.students", icon: GraduationCap },
+  { href: "/grupos", key: "nav.groups", icon: Users },
+  { href: "/agenda", key: "nav.agenda", icon: BookOpen },
+  { href: "/asistencia", key: "nav.attendance", icon: ClipboardCheck },
+  { href: "/cobros", key: "nav.billing", icon: CreditCard },
+  { href: "/informes", key: "nav.reports", icon: FileBarChart },
+  { href: "/perfil", key: "nav.profile", icon: UserRound },
 ];
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
+  const { t } = useI18n();
   return (
     <nav className="flex flex-col gap-1 px-3">
       {NAV.map((item) => {
@@ -49,7 +52,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
             }`}
           >
             <Icon className="size-4" />
-            {item.label}
+            {t(item.key)}
           </Link>
         );
       })}
@@ -59,6 +62,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
 
 export function TeacherShell({ children }: { children: React.ReactNode }) {
   const { me, loading, logout } = useAuth();
+  const { t } = useI18n();
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
@@ -69,7 +73,7 @@ export function TeacherShell({ children }: { children: React.ReactNode }) {
   }, [loading, me, router]);
 
   if (loading || !me || !isTeacher(me)) {
-    return <div className="flex min-h-screen items-center justify-center bg-[#f0f2f5] text-slate-500">Cargando el aula…</div>;
+    return <div className="flex min-h-screen items-center justify-center bg-[#f0f2f5] text-slate-500">{t("state.loadingClass")}</div>;
   }
 
   async function onLogout() {
@@ -81,21 +85,22 @@ export function TeacherShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-[#f0f2f5]">
       <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-[#1a237e] py-6 text-white lg:flex">
         <div className="px-6 pb-6">
-          <p className="text-xs font-semibold tracking-[0.18em] text-blue-200">ENGLISH CLASS</p>
-          <p className="mt-2 text-lg font-semibold">Panel docente</p>
+          <p className="text-xs font-semibold tracking-[0.18em] text-blue-200">{t("brand.kicker")}</p>
+          <p className="mt-2 text-lg font-semibold">{t("nav.panel")}</p>
         </div>
         <NavLinks />
-        <div className="mt-auto px-4">
+        <div className="mt-auto space-y-3 px-4">
+          <LanguageSwitch tone="dark" />
           <Button variant="ghost" className="w-full justify-start text-blue-50 hover:bg-white/10 hover:text-white" onClick={onLogout}>
             <LogOut className="size-4" />
-            Cerrar sesión
+            {t("nav.logout")}
           </Button>
         </div>
       </aside>
       <div className="lg:pl-64">
         <header className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-white/90 px-4 py-3 backdrop-blur lg:px-8">
           <div className="flex items-center gap-3">
-            <Button variant="outline" size="icon" className="lg:hidden" onClick={() => setOpen(true)} aria-label="Abrir menú">
+            <Button variant="outline" size="icon" className="lg:hidden" onClick={() => setOpen(true)} aria-label={t("nav.menu")}>
               <Menu className="size-4" />
             </Button>
             <div>
@@ -103,9 +108,12 @@ export function TeacherShell({ children }: { children: React.ReactNode }) {
               <p className="text-xs text-slate-500">{me.email}</p>
             </div>
           </div>
-          <Button variant="outline" className="lg:hidden" onClick={onLogout}>
-            Salir
-          </Button>
+          <div className="flex items-center gap-2">
+            <LanguageSwitch />
+            <Button variant="outline" className="lg:hidden" onClick={onLogout}>
+              {t("nav.exit")}
+            </Button>
+          </div>
         </header>
         <main className="px-4 py-6 lg:px-8">{children}</main>
       </div>

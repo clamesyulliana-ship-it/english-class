@@ -11,13 +11,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, errorMessage } from "@/lib/api";
 import { statusLabel } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import type { Group } from "@/lib/types";
 import { toast } from "sonner";
 
 export default function GroupsPage() {
+  const { t, locale } = useI18n();
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [modality, setModality] = useState("GROUP");
@@ -32,7 +34,7 @@ export default function GroupsPage() {
       setGroups(await api<Group[]>("/groups"));
       setError(null);
     } catch (err) {
-      setError(errorMessage(err));
+      setError(err);
     } finally {
       setLoading(false);
     }
@@ -56,12 +58,12 @@ export default function GroupsPage() {
           meetingUrl: meetingUrl || null,
         },
       });
-      toast.success("Grupo creado.");
+      toast.success(t("groups.created"));
       setOpen(false);
       setName("");
       await load();
     } catch (err) {
-      toast.error(errorMessage(err));
+      toast.error(errorMessage(err, locale));
     } finally {
       setSaving(false);
     }
@@ -71,12 +73,12 @@ export default function GroupsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Grupos</h1>
-          <p className="mt-1 text-sm text-slate-500">Un individual admite un alumno. Un grupo comparte la clase.</p>
+          <h1 className="text-2xl font-semibold">{t("groups.title")}</h1>
+          <p className="mt-1 text-sm text-slate-500">{t("groups.subtitle")}</p>
         </div>
-        <Button onClick={() => setOpen(true)}>Nuevo grupo</Button>
+        <Button onClick={() => setOpen(true)}>{t("groups.new")}</Button>
       </div>
-      <PageState loading={loading} error={error} empty={!loading && groups.length === 0} emptyText="Todavía no hay grupos.">
+      <PageState loading={loading} error={error ? errorMessage(error, locale) : null} empty={!loading && groups.length === 0} emptyText={t("groups.empty")}>
         <div className="grid gap-4 md:grid-cols-2">
           {groups.map((group) => (
             <Card key={group.id} className="shadow-sm">
@@ -86,10 +88,10 @@ export default function GroupsPage() {
                     {group.name}
                   </Link>
                 </CardTitle>
-                <Badge variant="secondary">{statusLabel(group.modality)}</Badge>
+                <Badge variant="secondary">{statusLabel(group.modality, locale)}</Badge>
               </CardHeader>
               <CardContent className="text-sm text-slate-500">
-                Cupo {group.capacity} · {group.timezone}
+                {t("groups.capacity")} {group.capacity} · {group.timezone}
               </CardContent>
             </Card>
           ))}
@@ -98,44 +100,44 @@ export default function GroupsPage() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Nuevo grupo</DialogTitle>
-            <DialogDescription>El enlace del aula, si lo cargás, tiene que ser https.</DialogDescription>
+            <DialogTitle>{t("groups.dialogTitle")}</DialogTitle>
+            <DialogDescription>{t("groups.dialogBody")}</DialogDescription>
           </DialogHeader>
           <form id="group-form" className="space-y-3" onSubmit={createGroup}>
             <div className="space-y-2">
-              <Label htmlFor="group-name">Nombre</Label>
+              <Label htmlFor="group-name">{t("groups.name")}</Label>
               <Input id="group-name" value={name} onChange={(e) => setName(e.target.value)} required />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="modality">Modalidad</Label>
+              <Label htmlFor="modality">{t("groups.modality")}</Label>
               <select
                 id="modality"
                 className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm"
                 value={modality}
                 onChange={(e) => setModality(e.target.value)}
               >
-                <option value="GROUP">Grupal</option>
-                <option value="INDIVIDUAL">Individual</option>
+                <option value="GROUP">{t("groups.group")}</option>
+                <option value="INDIVIDUAL">{t("groups.individual")}</option>
               </select>
             </div>
             {modality === "GROUP" ? (
               <div className="space-y-2">
-                <Label htmlFor="capacity">Cupo</Label>
+                <Label htmlFor="capacity">{t("groups.capacity")}</Label>
                 <Input id="capacity" type="number" min={2} value={capacity} onChange={(e) => setCapacity(e.target.value)} required />
               </div>
             ) : null}
             <div className="space-y-2">
-              <Label htmlFor="group-tz">Zona horaria</Label>
+              <Label htmlFor="group-tz">{t("auth.timezone")}</Label>
               <Input id="group-tz" value={timezone} onChange={(e) => setTimezone(e.target.value)} required />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="meeting">Enlace del aula</Label>
+              <Label htmlFor="meeting">{t("groups.meeting")}</Label>
               <Input id="meeting" value={meetingUrl} onChange={(e) => setMeetingUrl(e.target.value)} placeholder="https://" />
             </div>
           </form>
           <DialogFooter>
             <Button type="submit" form="group-form" disabled={saving}>
-              {saving ? "Guardando…" : "Crear grupo"}
+              {saving ? t("auth.saving") : t("groups.create")}
             </Button>
           </DialogFooter>
         </DialogContent>

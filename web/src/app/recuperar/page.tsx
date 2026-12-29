@@ -6,11 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, errorMessage } from "@/lib/api";
+import { useI18n } from "@/lib/i18n";
 
 export default function ForgotPasswordPage() {
+  const { t, locale } = useI18n();
   const [email, setEmail] = useState("");
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<unknown>(null);
   const [pending, setPending] = useState(false);
 
   async function onSubmit(event: FormEvent) {
@@ -18,30 +20,30 @@ export default function ForgotPasswordPage() {
     setPending(true);
     setError(null);
     try {
-      const result = await api<{ detail: string }>("/auth/forgot-password", {
+      await api("/auth/forgot-password", {
         method: "POST",
         auth: false,
         body: { email },
       });
-      setMessage(result.detail || "Si la cuenta existe, enviaremos instrucciones.");
+      setSent(true);
     } catch (err) {
-      setError(errorMessage(err));
+      setError(err);
     } finally {
       setPending(false);
     }
   }
 
   return (
-    <AuthShell title="Recuperar contraseña" subtitle="Si la cuenta existe, vas a recibir un correo con el enlace para elegir una nueva.">
+    <AuthShell title={t("auth.forgotTitle")} subtitle={t("auth.forgotSubtitle")}>
       <form className="space-y-4" onSubmit={onSubmit}>
         <div className="space-y-2">
-          <Label htmlFor="email">Correo</Label>
+          <Label htmlFor="email">{t("auth.email")}</Label>
           <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </div>
-        {message ? <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{message}</p> : null}
-        {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+        {sent ? <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{t("auth.forgotSent")}</p> : null}
+        {error ? <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{errorMessage(error, locale)}</p> : null}
         <Button type="submit" className="h-10 w-full" disabled={pending}>
-          {pending ? "Enviando…" : "Enviar instrucciones"}
+          {pending ? t("auth.sending") : t("auth.sendInstructions")}
         </Button>
       </form>
     </AuthShell>

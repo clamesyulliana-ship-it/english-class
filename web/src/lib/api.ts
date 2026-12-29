@@ -1,3 +1,6 @@
+import { currentLocale } from "@/lib/locale";
+import { translate } from "@/lib/messages";
+
 export const DEFAULT_API_URL = "https://api-production-0475e4e4.up.railway.app";
 
 export type Problem = {
@@ -14,7 +17,7 @@ export class ApiError extends Error {
   problem: Problem;
 
   constructor(status: number, problem: Problem) {
-    super(problem.detail || problem.title || "No se pudo completar la operación.");
+    super(problem.code || "UNKNOWN");
     this.status = status;
     this.code = problem.code || "UNKNOWN";
     this.problem = problem;
@@ -45,7 +48,7 @@ async function readProblem(response: Response): Promise<Problem> {
   try {
     return (await response.json()) as Problem;
   } catch {
-    return { status: response.status, detail: "No se pudo completar la operación." };
+    return { status: response.status, code: "UNKNOWN" };
   }
 }
 
@@ -121,23 +124,26 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
   return undefined as T;
 }
 
-export function loginErrorMessage(error: unknown): string {
-  if (error instanceof ApiError) {
-    if (error.status === 403 && error.code === "EMAIL_NOT_CONFIRMED") {
-      return "Confirmá el correo antes de iniciar sesión. Revisá tu bandeja de entrada.";
-    }
-    if (error.status === 401) {
-      return "El correo o la contraseña no son correctos.";
-    }
-    if (error.status === 429) {
-      return "Hubo demasiados intentos. Esperá un momento y volvé a probar.";
-    }
-    return error.message;
-  }
-  return "No se pudo conectar con el servidor. Intentá de nuevo.";
+function mapped(code: string | undefined, locale = currentLocale()): string | null {
+  if (!code) return null;
+  const key = `error.${code}`;
+  const text = translate(locale, key);
+  return text === key ? null : text;
 }
 
-export function errorMessage(error: unknown): string {
-  if (error instanceof ApiError) return error.message;
-  return "No se pudo conectar con el servidor. Intentá de nuevo.";
+export function loginErrorMessage(error: unknown, locale = currentLocale()): string {
+  if (error instanceof ApiError) {
+    if (error.status === 403 && error.code === "EMAIL_NOT_CONFIRMED") return translate(locale, "error.unconfirmed");
+    if (error.status === 401) return translate(locale, "error.login");
+    if (error.status === 429) return translate(locale, "error.rate");
+    return mapped(error.code, locale) || translate(locale, "error.generic");
+  }
+  return translate(locale, "error.network");
+}
+
+export function errorMessage(error: unknown, locale = currentLocale()): string {
+  if (error instanceof ApiError) {
+    return mapped(error.code, locale) || translate(locale, "error.generic");
+  }
+  return translate(locale, "error.network");
 }
